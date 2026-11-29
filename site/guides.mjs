@@ -2,7 +2,9 @@
 // automatic translation with a DeepL key, and translating Heroquill itself. Their addresses are in
 // src/content/news.ts. Like the main guide (guide.mjs), a section is a heading and a list of blocks:
 // a string is a paragraph, an array is a list of items.
+import { LANGUAGE_GUIDE } from "./language-guide.mjs";
 import { SHEET_GUIDE } from "./sheet-guide.mjs";
+import { TRACKER_GUIDE } from "./tracker-guide.mjs";
 
 export const MORE = {
   en: "More guides",
@@ -14,6 +16,8 @@ export const MORE = {
 
 export const GUIDES = {
   sheet: SHEET_GUIDE,
+  tracker: TRACKER_GUIDE,
+  language: LANGUAGE_GUIDE,
   aurora: {
     en: {
       label: "Add content from Aurora",
@@ -414,18 +418,19 @@ export const GUIDES = {
 
   autotranslate: {
     en: {
-      label: "Turn on automatic translation",
-      title: "How to Turn On Automatic Translation and Get a DeepL Key",
-      desc: "Read Heroquill in your language: how the free automatic translation works, and how to get a free DeepL API key for better translations.",
-      h1: "How to turn on automatic translation",
+      label: "Translate Aurora and homebrew content",
+      title:
+        "Translate D&D Aurora and Homebrew Content into Your Language (Free, with an Optional DeepL Key)",
+      desc: "Read the D&D 5e content you imported from Aurora, homebrew packs and untranslated rules in Italian, French, German or Spanish: how Heroquill’s free automatic translation works, and how a free DeepL API key makes it better.",
+      h1: "How to read Aurora and homebrew D&D content in your language",
       intro:
-        "Rules and descriptions that nobody has translated into your language yet can be translated as you read them. It works with nothing to set up, and a DeepL key makes the result better. Here is how both work.",
+        "The content you import from Aurora and the packs written by other players are usually in English, and so are the few rules texts nobody has translated yet. Heroquill can translate them into Italian, French, German or Spanish as you read them, for free, and a DeepL key makes the result better. Here is how both work.",
       cta: "Ready to read it in your language?",
       sections: [
         [
           "How it works",
           [
-            "Choose your language from the ☰ menu. Texts that have no translation in it yet are translated as you read them, for free and with nothing to set up. A translated text says so, and can be switched back to the English original with one tap.",
+            "Choose your language from the ☰ menu and switch automatic translation on: it starts off, and the next step shows where. From then on, texts that have no translation in your language are translated as you read them, for free and with nothing else to set up. A translated text says so, and can be switched back to the English original with one tap.",
             "Everything that is translated is kept on your device, so each text is translated only once, and it stays there when you are offline. There is nothing to translate while the app is in English.",
           ],
         ],
@@ -491,18 +496,19 @@ export const GUIDES = {
       ],
     },
     it: {
-      label: "Attivare la traduzione automatica",
-      title: "Come attivare la traduzione automatica e ottenere una chiave DeepL",
-      desc: "Leggi Heroquill nella tua lingua: come funziona la traduzione automatica gratuita e come ottenere una chiave API DeepL gratuita per traduzioni migliori.",
-      h1: "Come attivare la traduzione automatica",
+      label: "Tradurre contenuti di Aurora e homebrew",
+      title:
+        "Tradurre in italiano i contenuti di Aurora e homebrew di D&D (gratis, con chiave DeepL facoltativa)",
+      desc: "Leggi in italiano i contenuti di D&D 5e importati da Aurora, i pacchetti homebrew e le regole non ancora tradotte: come funziona la traduzione automatica gratuita di Heroquill e come una chiave API DeepL gratuita la migliora.",
+      h1: "Come leggere in italiano i contenuti di Aurora e homebrew di D&D",
       intro:
-        "Regole e descrizioni che nessuno ha ancora tradotto nella tua lingua possono essere tradotte mentre le leggi. Funziona senza configurare nulla, e una chiave DeepL migliora il risultato. Ecco come funzionano entrambe.",
+        "I contenuti che importi da Aurora e i pacchetti scritti da altri giocatori di solito sono in inglese, come i pochi testi delle regole che nessuno ha ancora tradotto. Heroquill può tradurli in italiano mentre li leggi, gratis, e una chiave DeepL migliora il risultato. Ecco come funzionano entrambe.",
       cta: "Pronto a leggerlo nella tua lingua?",
       sections: [
         [
           "Come funziona",
           [
-            "Scegli la lingua dal menu ☰. I testi che non hanno ancora una traduzione vengono tradotti mentre li leggi, gratis e senza configurare nulla. Un testo tradotto lo dice, e con un tocco si torna all’originale inglese.",
+            "Scegli la lingua dal menu ☰ e accendi la traduzione automatica: parte spenta, e il passo successivo mostra dove. Da lì in poi i testi che non hanno ancora una traduzione vengono tradotti mentre li leggi, gratis e senza configurare altro. Un testo tradotto lo dice, e con un tocco si torna all’originale inglese.",
             "Tutto ciò che viene tradotto resta sul tuo dispositivo, quindi ogni testo si traduce una sola volta e resta disponibile anche offline. Se l’app è in inglese non c’è nulla da tradurre.",
           ],
         ],
@@ -568,18 +574,19 @@ export const GUIDES = {
       ],
     },
     fr: {
-      label: "Activer la traduction automatique",
-      title: "Comment activer la traduction automatique et obtenir une clé DeepL",
-      desc: "Lis Heroquill dans ta langue : comment marche la traduction automatique gratuite, et comment obtenir une clé API DeepL gratuite pour de meilleures traductions.",
-      h1: "Comment activer la traduction automatique",
+      label: "Traduire le contenu d’Aurora et homebrew",
+      title:
+        "Traduire dans ta langue le contenu D&D d’Aurora et homebrew (gratuit, avec une clé DeepL facultative)",
+      desc: "Lis dans ta langue le contenu de D&D 5e importé d’Aurora, les paquets homebrew et les règles non traduites, en italien, français, allemand ou espagnol : comment marche la traduction automatique gratuite d’Heroquill, et comment une clé API DeepL gratuite l’améliore.",
+      h1: "Comment lire dans ta langue le contenu D&D d’Aurora et homebrew",
       intro:
-        "Les règles et descriptions que personne n’a encore traduites dans ta langue peuvent l’être pendant que tu les lis. Ça marche sans rien régler, et une clé DeepL améliore le résultat. Voici comment les deux fonctionnent.",
+        "Le contenu que tu importes d’Aurora et les paquets écrits par d’autres joueurs sont en général en anglais, tout comme les quelques textes de règles que personne n’a encore traduits. Heroquill peut les traduire en italien, français, allemand ou espagnol pendant que tu les lis, gratuitement, et une clé DeepL améliore le résultat. Voici comment les deux fonctionnent.",
       cta: "Prêt à le lire dans ta langue ?",
       sections: [
         [
           "Comment ça marche",
           [
-            "Choisis ta langue dans le menu ☰. Les textes qui n’ont pas encore de traduction sont traduits pendant que tu les lis, gratuitement et sans rien régler. Un texte traduit l’indique, et un appui ramène à l’original anglais.",
+            "Choisis ta langue dans le menu ☰ et active la traduction automatique : elle est désactivée au départ, et l’étape suivante montre où. Ensuite, les textes qui n’ont pas encore de traduction sont traduits pendant que tu les lis, gratuitement et sans rien régler d’autre. Un texte traduit l’indique, et un appui ramène à l’original anglais.",
             "Tout ce qui est traduit reste sur ton appareil : chaque texte n’est traduit qu’une fois, et il reste disponible hors ligne. Quand l’app est en anglais, il n’y a rien à traduire.",
           ],
         ],
@@ -645,18 +652,19 @@ export const GUIDES = {
       ],
     },
     de: {
-      label: "Automatische Übersetzung aktivieren",
-      title: "So aktivierst du die automatische Übersetzung und bekommst einen DeepL-Schlüssel",
-      desc: "Lies Heroquill in deiner Sprache: wie die kostenlose automatische Übersetzung funktioniert und wie du einen kostenlosen DeepL-API-Schlüssel für bessere Übersetzungen bekommst.",
-      h1: "So aktivierst du die automatische Übersetzung",
+      label: "Aurora- und Homebrew-Inhalte übersetzen",
+      title:
+        "D&D-Inhalte aus Aurora und Homebrew in deine Sprache übersetzen (kostenlos, mit optionalem DeepL-Schlüssel)",
+      desc: "Lies die aus Aurora importierten D&D-5e-Inhalte, Homebrew-Pakete und noch unübersetzte Regeln auf Italienisch, Französisch, Deutsch oder Spanisch: wie die kostenlose automatische Übersetzung von Heroquill funktioniert und wie ein kostenloser DeepL-API-Schlüssel sie verbessert.",
+      h1: "So liest du Aurora- und Homebrew-Inhalte für D&D in deiner Sprache",
       intro:
-        "Regeln und Beschreibungen, die noch niemand in deine Sprache übersetzt hat, können beim Lesen übersetzt werden. Das geht ohne Einrichtung, und ein DeepL-Schlüssel verbessert das Ergebnis. So funktioniert beides.",
+        "Die Inhalte, die du aus Aurora importierst, und die Pakete anderer Spieler sind meist auf Englisch, ebenso die wenigen Regeltexte, die noch niemand übersetzt hat. Heroquill kann sie beim Lesen kostenlos ins Italienische, Französische, Deutsche oder Spanische übersetzen, und ein DeepL-Schlüssel verbessert das Ergebnis. So funktioniert beides.",
       cta: "Bereit, es in deiner Sprache zu lesen?",
       sections: [
         [
           "So funktioniert es",
           [
-            "Wähle deine Sprache im Menü ☰. Texte, die noch keine Übersetzung haben, werden beim Lesen übersetzt, kostenlos und ohne Einrichtung. Ein übersetzter Text sagt das, und mit einem Tippen geht es zurück zum englischen Original.",
+            "Wähle deine Sprache im Menü ☰ und schalte die automatische Übersetzung ein: Sie ist anfangs aus, und der nächste Schritt zeigt, wo. Danach werden Texte, die noch keine Übersetzung haben, beim Lesen übersetzt, kostenlos und ohne weitere Einrichtung. Ein übersetzter Text sagt das, und mit einem Tippen geht es zurück zum englischen Original.",
             "Alles Übersetzte bleibt auf deinem Gerät, jeder Text wird also nur einmal übersetzt und ist auch offline da. Ist die App auf Englisch, gibt es nichts zu übersetzen.",
           ],
         ],
@@ -722,18 +730,19 @@ export const GUIDES = {
       ],
     },
     es: {
-      label: "Activar la traducción automática",
-      title: "Cómo activar la traducción automática y conseguir una clave de DeepL",
-      desc: "Lee Heroquill en tu idioma: cómo funciona la traducción automática gratuita y cómo conseguir una clave gratuita de la API de DeepL para mejores traducciones.",
-      h1: "Cómo activar la traducción automática",
+      label: "Traducir contenido de Aurora y homebrew",
+      title:
+        "Traducir a tu idioma el contenido de D&D de Aurora y homebrew (gratis, con clave de DeepL opcional)",
+      desc: "Lee en tu idioma el contenido de D&D 5e importado de Aurora, los paquetes homebrew y las reglas sin traducir, en italiano, francés, alemán o español: cómo funciona la traducción automática gratuita de Heroquill y cómo una clave gratuita de la API de DeepL la mejora.",
+      h1: "Cómo leer en tu idioma el contenido de D&D de Aurora y homebrew",
       intro:
-        "Las reglas y descripciones que nadie ha traducido aún a tu idioma pueden traducirse mientras las lees. Funciona sin configurar nada, y una clave de DeepL mejora el resultado. Así funcionan ambas.",
+        "El contenido que importas de Aurora y los paquetes escritos por otros jugadores suelen estar en inglés, igual que los pocos textos de reglas que nadie ha traducido aún. Heroquill puede traducirlos al italiano, francés, alemán o español mientras los lees, gratis, y una clave de DeepL mejora el resultado. Así funcionan ambas.",
       cta: "¿Listo para leerlo en tu idioma?",
       sections: [
         [
           "Cómo funciona",
           [
-            "Elige tu idioma en el menú ☰. Los textos que aún no tienen traducción se traducen mientras los lees, gratis y sin configurar nada. Un texto traducido lo indica, y con un toque se vuelve al original en inglés.",
+            "Elige tu idioma en el menú ☰ y activa la traducción automática: empieza desactivada, y el paso siguiente muestra dónde. A partir de ahí, los textos que aún no tienen traducción se traducen mientras los lees, gratis y sin configurar nada más. Un texto traducido lo indica, y con un toque se vuelve al original en inglés.",
             "Todo lo que se traduce se queda en tu dispositivo, así que cada texto se traduce una sola vez y sigue ahí sin conexión. Si la app está en inglés, no hay nada que traducir.",
           ],
         ],

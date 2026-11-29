@@ -56,7 +56,14 @@ export const GUIDE_SLUGS: Record<LanguageCode, string> = {
 };
 
 /** The guides that go deeper into one part of the app, each under the guide. */
-export const GUIDE_TOPICS = ["sheet", "aurora", "autotranslate", "weblate"] as const;
+export const GUIDE_TOPICS = [
+  "sheet",
+  "tracker",
+  "language",
+  "aurora",
+  "autotranslate",
+  "weblate",
+] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
 const TOPIC_SLUGS: Record<GuideTopic, Record<LanguageCode, string>> = {
@@ -66,6 +73,21 @@ const TOPIC_SLUGS: Record<GuideTopic, Record<LanguageCode, string>> = {
     fr: "fiche-personnage-dnd",
     de: "dnd-charakterbogen",
     es: "hoja-personaje-dnd",
+  },
+  tracker: {
+    en: "dnd-initiative-tracker",
+    it: "tracker-iniziativa-dnd",
+    fr: "suivi-initiative-dnd",
+    de: "dnd-initiative-tracker",
+    es: "rastreador-iniciativa-dnd",
+  },
+  // Each language names itself: these pages are found by people looking for D&D in their language.
+  language: {
+    en: "dnd-in-your-language",
+    it: "dnd-in-italiano",
+    fr: "dnd-en-francais",
+    de: "dnd-auf-deutsch",
+    es: "dnd-en-espanol",
   },
   aurora: {
     en: "import-aurora",
