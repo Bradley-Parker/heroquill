@@ -78,7 +78,7 @@ export function describe(type: FieldType): string {
 const NOTES: Record<EffectType, string> = {
   flag: 'Sets a name that `when.requires` can ask for, for a rule that says "this is held" without being an entry. It counts only where the effect itself applies, so a flag inside a `when` is set only while that holds.',
   abilityBonus:
-    "Raises an ability score by `value`. `max` is the most the score may reach with it (24 for a barbarian's Primal Champion); 20 when absent, and the sheet warns above it.",
+    "Raises an ability score by `value`. With `max` the bonus never takes the score past it, nor lowers a higher one (`max: 20` for a belt's “+2, to a maximum of 20”, 24 for a barbarian's Primal Champion; the higher maximums come first). Without it the bonus adds in full (an ability score increase) and the sheet warns above 20.",
   proficiency:
     "Proficiency in one thing. `category` is `skill`, `save`, `weapon`, `armor`, `tool` or `language`; `target` is the slug of an entry of the matching kind (`arcana`, `smiths-tools`, `simple-weapons`, `common`) or, for a save, an ability (`wis`).",
   trait:

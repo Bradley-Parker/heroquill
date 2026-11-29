@@ -105,8 +105,10 @@ with; `fromClasses` adds every spell on the list of those classes (Divine Soul's
 modifier of an ability to the damage a spell rolls in Play; `spell`, `school` or `damageType` say
 which spells, and `once` adds it to one roll of the spell instead of every roll.
 
-`{ "type": "abilityBonus", "ability": "str", "value": 4, "max": 24 }` raises a score; `max` is the most the
-score may reach with it (24 for the barbarian's Primal Champion), 20 when absent, and the sheet warns above it.
+`{ "type": "abilityBonus", "ability": "str", "value": 4, "max": 24 }` raises a score; with `max` the bonus never
+takes the score past it (24 for the barbarian's Primal Champion, 20 for a belt's "+2, to a maximum of 20"; the
+higher maximums come first). Without `max` it adds in full and the sheet warns above 20. An `abilityFloor` above 20
+(a belt of giant strength) is not warned about.
 A `modifier` may have `min`: the bonus is at least that once `plus` is added (an aura of protection adds the
 Charisma modifier to saves, +1 at the least).
 

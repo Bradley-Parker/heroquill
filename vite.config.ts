@@ -78,6 +78,9 @@ export default defineConfig(() => {
           // The WOFF files are the fonts the fillable PDF embeds (a PDF cannot hold WOFF2), so that
           // it can be made offline too.
           globPatterns: ["**/*.{js,css,html,svg,json,woff2,woff}"],
+          // The main bundle passed the 2 MiB default in 1.41; a file left out of the precache would
+          // break the app offline, so the limit is raised (splitting the bundle is the lasting fix).
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         },
       }),
     ],
