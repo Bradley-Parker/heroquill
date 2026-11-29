@@ -393,10 +393,20 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   const limits = {} as Record<Ability, number>;
   for (const ability of ABILITIES) {
     const base = character.abilityBase[ability];
-    const bonus = effects.reduce(
-      (sum, e) => (e.type === "abilityBonus" && e.ability === ability ? sum + e.value : sum),
-      0,
+    const bonuses = effects.flatMap((e) =>
+      e.type === "abilityBonus" && e.ability === ability ? [e] : [],
     );
+    // A bonus without a maximum (an ability score increase) adds in full: a score above 20 is warned about.
+    // A bonus with one ("to a maximum of 20", a barbarian's 24) does not take the score past it, nor
+    // lowers a score already higher. The higher maximums come first: a barbarian's Con 16 is 20 with
+    // Primal Champion, and a belt's "+2, to a maximum of 20" adds nothing to that.
+    const uncapped = bonuses.reduce((sum, e) => (e.max === undefined ? sum + e.value : sum), base);
+    let raised = uncapped;
+    for (const e of bonuses
+      .filter((b) => b.max !== undefined)
+      .sort((a, b) => (b.max ?? 0) - (a.max ?? 0)))
+      raised = Math.max(raised, Math.min(raised + e.value, e.max ?? 20));
+    const bonus = raised - base;
     const override = overrideNumber(character, `ability.${ability}`);
     const overridden = override !== undefined;
     const floor = effects.reduce(
@@ -404,13 +414,11 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
         e.type === "abilityFloor" && e.ability === ability ? Math.max(most, e.value) : most,
       0,
     );
-    const score = override ?? Math.max(base + bonus, floor);
-    limits[ability] = effects.reduce(
-      (most, e) =>
-        e.type === "abilityBonus" && e.ability === ability ? Math.max(most, e.max ?? 20) : most,
-      20,
-    );
-    if (!overridden && score > limits[ability])
+    const score = override ?? Math.max(raised, floor);
+    // A score an item sets (a belt of giant strength's 29) is allowed, like a raised maximum.
+    limits[ability] = bonuses.reduce((most, e) => Math.max(most, e.max ?? 20), Math.max(20, floor));
+    // Too high also when the increases alone pass 20 before a raised maximum hides it.
+    if (!overridden && (score > limits[ability] || uncapped > Math.max(20, floor)))
       warn(warnings, "abilityTooHigh", { ability, score });
     abilities[ability] = {
       base,

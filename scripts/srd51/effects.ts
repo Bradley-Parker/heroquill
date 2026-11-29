@@ -430,6 +430,102 @@ const DRAGON_RESISTANCE: Record<string, string> = {
 };
 
 /**
+ * The fixed numbers a magic item changes while it is worn or held, written by hand from its text; the same in the 2014
+ * and the 2024 SRD. "On your person" (the luckstone, the luck blade) is read as equipped, since the sheet knows no
+ * more. A bonus to "ability checks" is given to every skill and to initiative, the checks the sheet has a number for.
+ * Goggles of night give darkvision 60: the 60 feet they add to a darkvision the character already has are not
+ * modelled (the longest sense counts). Left out on purpose: the +1/+2/+3 armor, shields, weapons and ammunition and
+ * the bonus of the named weapons and armor (they have no base item to add it to; what else a named weapon gives,
+ * the luck blade's saves or the berserker axe's hit points, is here), the arrow-catching shield (only against
+ * ranged attacks), the defender (the person moves its bonus), the ioun stone of mastery (a proficiency bonus),
+ * speeds that are a floor (boots of striding and springing) or need an action (cloak of the manta ray), and the rod
+ * of alertness (it works while planted).
+ */
+const WORN_NUMBERS: Record<string, Effect[]> = {
+  "cloak-of-protection": [modifier("ac", 1), modifier("save", 1)],
+  "ring-of-protection": [modifier("ac", 1), modifier("save", 1)],
+  "bracers-of-defense": [modifier("ac", 2, "unarmoredNoShield")],
+  "robe-of-stars": [modifier("save", 1)],
+  "luck-blade": [modifier("save", 1)],
+  "stone-of-good-luck-luckstone": [
+    modifier("save", 1),
+    modifier("skill", 1),
+    modifier("initiative", 1),
+  ],
+  "staff-of-power": [modifier("ac", 2), modifier("save", 2), modifier("spellAttack", 2)],
+  "staff-of-the-magi": [modifier("spellAttack", 2)],
+  "staff-of-the-woodlands": [modifier("spellAttack", 2)],
+  "wand-of-the-war-mage-1": [modifier("spellAttack", 1)],
+  "wand-of-the-war-mage-2": [modifier("spellAttack", 2)],
+  "wand-of-the-war-mage-3": [modifier("spellAttack", 3)],
+  "robe-of-the-archmagi": [
+    { type: "unarmoredDefense", base: 15, add: [], shield: true },
+    modifier("spellDc", 2),
+    modifier("spellAttack", 2),
+  ],
+  "amulet-of-health": [{ type: "abilityFloor", ability: "con", value: 19 }],
+  "gauntlets-of-ogre-power": [{ type: "abilityFloor", ability: "str", value: 19 }],
+  "headband-of-intellect": [{ type: "abilityFloor", ability: "int", value: 19 }],
+  // The resistance is for one who is not a dwarf, and every dwarf has it already.
+  "belt-of-dwarvenkind": [
+    { type: "abilityBonus", ability: "con", value: 2, max: 20 },
+    resists("poison"),
+  ],
+  "goggles-of-night": [{ type: "sense", sense: "darkvision", range: 60 }],
+  "robe-of-eyes": [{ type: "sense", sense: "darkvision", range: 120 }],
+  "ring-of-swimming": [{ type: "movement", mode: "swim", feet: 40 }],
+  "slippers-of-spider-climbing": [{ type: "movement", mode: "climb", feet: "walk" }],
+  // Its +1 to attack and damage is left out, like the other named weapons; the hit points come with attunement.
+  "berserker-axe": [modifier("hpPerLevel", 1)],
+};
+
+/** The Strength of each 2014 belt of giant strength (the 2024 SRD has one belt whose giant the person picks). */
+const GIANT_STRENGTH: Record<string, number> = {
+  hill: 21,
+  stone: 23,
+  frost: 23,
+  fire: 25,
+  cloud: 27,
+  storm: 29,
+};
+
+/** The 2014 ioun stones that raise an ability by 2, to a maximum of 20. */
+const IOUN_ABILITY: Record<string, "str" | "dex" | "con" | "int" | "wis" | "cha"> = {
+  strength: "str",
+  agility: "dex",
+  fortitude: "con",
+  intellect: "int",
+  insight: "wis",
+  leadership: "cha",
+};
+
+/** What a 2024 item gives that its 2014 namesake does not (it replaces the shared line). */
+const WORN_NUMBERS_2024_ONLY: Record<string, Effect[]> = {
+  // The 2014 scarab gives advantage on saves against spells instead.
+  "scarab-of-protection": [modifier("ac", 1)],
+  // The 2014 robe sees the invisible and the Ethereal Plane, which is not truesight.
+  "robe-of-eyes": [
+    { type: "sense", sense: "darkvision", range: 120 },
+    { type: "sense", sense: "truesight", range: 120 },
+  ],
+  // The 2014 talismans give it only to a good (or evil) cleric or paladin, which the sheet cannot tell.
+  "talisman-of-pure-good": [modifier("spellAttack", 2)],
+  "talisman-of-ultimate-evil": [modifier("spellAttack", 2)],
+  // The 2014 gloves only spare the extra movement.
+  "gloves-of-swimming-and-climbing": [
+    { type: "movement", mode: "climb", feet: "walk" },
+    { type: "movement", mode: "swim", feet: "walk" },
+  ],
+  "thunderous-greatclub": [{ type: "abilityFloor", ability: "str", value: 20 }],
+  // The 2014 text of the source has no darkvision; like the resistance, it is for one who is not a dwarf.
+  "belt-of-dwarvenkind": [
+    { type: "abilityBonus", ability: "con", value: 2, max: 20 },
+    resists("poison"),
+    { type: "sense", sense: "darkvision", range: 60 },
+  ],
+};
+
+/**
  * The resistances and immunities a magic item gives while it is worn or held, written by hand from its
  * text (the source has only the text). Only what is always so and names its kind of damage: a ring of
  * resistance for each of the ten kinds, the dragon scale mails, the staffs and the like. Left out on
@@ -461,11 +557,8 @@ export const ITEM_EFFECTS: Record<string, Effect[]> = {
   ),
   "ring-of-warmth": [resists("cold")],
   "boots-of-the-winterlands": [resists("cold")],
-  "cloak-of-arachnida": [resists("poison")],
+  "cloak-of-arachnida": [resists("poison"), { type: "movement", mode: "climb", feet: "walk" }],
   "brooch-of-shielding": [resists("force")],
-  "ring-of-elemental-command-air": [resists("lightning")],
-  "ring-of-elemental-command-earth": [resists("acid")],
-  "ring-of-elemental-command-fire": [resists("fire")],
   "frost-brand": [resists("fire")],
   "staff-of-fire": [resists("fire")],
   "staff-of-frost": [resists("cold")],
@@ -473,20 +566,42 @@ export const ITEM_EFFECTS: Record<string, Effect[]> = {
     { type: "defense", kind: "immunity", damage: "poison" },
     { type: "conditionImmunity", condition: "poisoned" },
   ],
+  ...WORN_NUMBERS,
+  ...Object.fromEntries(
+    Object.entries(GIANT_STRENGTH).map(([giant, score]) => [
+      `belt-of-giant-strength-${giant}`,
+      [{ type: "abilityFloor", ability: "str", value: score } satisfies Effect],
+    ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(IOUN_ABILITY).map(([stone, ability]) => [
+      `ioun-stone-of-${stone}`,
+      [{ type: "abilityBonus", ability, value: 2, max: 20 } satisfies Effect],
+    ]),
+  ),
+  "ioun-stone-of-protection": [modifier("ac", 1)],
 };
 
-/** The same for the 2024 SRD, whose items are not split by kind of damage: only the ones with a single kind. */
-export const ITEM_EFFECTS_2024: Record<string, Effect[]> = Object.fromEntries(
-  [
-    "boots-of-the-winterlands",
-    "cloak-of-arachnida",
-    "brooch-of-shielding",
-    "periapt-of-proof-against-poison",
-    "frost-brand",
-    "staff-of-fire",
-    "staff-of-frost",
-  ].flatMap((index) => (ITEM_EFFECTS[index] ? [[index, ITEM_EFFECTS[index]]] : [])),
-);
+/**
+ * The same for the 2024 SRD. Its resistances are not split by kind of damage, so only the items with a single kind
+ * are here; the belt of giant strength and the ioun stone are one item each whose kind the person picks, so they
+ * stay text.
+ */
+export const ITEM_EFFECTS_2024: Record<string, Effect[]> = {
+  ...Object.fromEntries(
+    [
+      "boots-of-the-winterlands",
+      "cloak-of-arachnida",
+      "brooch-of-shielding",
+      "periapt-of-proof-against-poison",
+      "frost-brand",
+      "staff-of-fire",
+      "staff-of-frost",
+      ...Object.keys(WORN_NUMBERS),
+    ].flatMap((index) => (ITEM_EFFECTS[index] ? [[index, ITEM_EFFECTS[index]]] : [])),
+  ),
+  ...WORN_NUMBERS_2024_ONLY,
+};
 
 /**
  * The effect of the spells that change a number of the sheet while they last, written by hand from their

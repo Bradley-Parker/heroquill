@@ -4950,7 +4950,13 @@
     {
       "id": "srd51:item/amulet-of-health",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "con",
+          "value": 19
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5241,7 +5247,19 @@
     {
       "id": "srd51:item/belt-of-dwarvenkind",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "con",
+          "value": 2,
+          "max": 20
+        },
+        {
+          "type": "defense",
+          "kind": "resistance",
+          "damage": "poison"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5256,7 +5274,13 @@
     {
       "id": "srd51:item/belt-of-giant-strength-hill",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 21
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5271,7 +5295,13 @@
     {
       "id": "srd51:item/belt-of-giant-strength-stone",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 23
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5286,7 +5316,13 @@
     {
       "id": "srd51:item/belt-of-giant-strength-frost",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 23
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5301,7 +5337,13 @@
     {
       "id": "srd51:item/belt-of-giant-strength-fire",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 25
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5316,7 +5358,13 @@
     {
       "id": "srd51:item/belt-of-giant-strength-cloud",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 27
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5331,7 +5379,13 @@
     {
       "id": "srd51:item/belt-of-giant-strength-storm",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 29
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5346,7 +5400,13 @@
     {
       "id": "srd51:item/berserker-axe",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "hpPerLevel",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5471,7 +5531,14 @@
     {
       "id": "srd51:item/bracers-of-defense",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "ac",
+          "value": 2,
+          "when": "unarmoredNoShield"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5668,6 +5735,11 @@
           "type": "defense",
           "kind": "resistance",
           "damage": "poison"
+        },
+        {
+          "type": "movement",
+          "mode": "climb",
+          "feet": "walk"
         }
       ],
       "data": {
@@ -5714,7 +5786,18 @@
     {
       "id": "srd51:item/cloak-of-protection",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "ac",
+          "value": 1
+        },
+        {
+          "type": "modifier",
+          "target": "save",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -6660,7 +6743,13 @@
     {
       "id": "srd51:item/gauntlets-of-ogre-power",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "str",
+          "value": 19
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -6763,7 +6852,13 @@
     {
       "id": "srd51:item/goggles-of-night",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "sense",
+          "sense": "darkvision",
+          "range": 60
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -6822,7 +6917,13 @@
     {
       "id": "srd51:item/headband-of-intellect",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityFloor",
+          "ability": "int",
+          "value": 19
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7053,7 +7154,14 @@
     {
       "id": "srd51:item/ioun-stone-of-agility",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "dex",
+          "value": 2,
+          "max": 20
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7081,7 +7189,14 @@
     {
       "id": "srd51:item/ioun-stone-of-fortitude",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "con",
+          "value": 2,
+          "max": 20
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7109,7 +7224,14 @@
     {
       "id": "srd51:item/ioun-stone-of-insight",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "wis",
+          "value": 2,
+          "max": 20
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7123,7 +7245,14 @@
     {
       "id": "srd51:item/ioun-stone-of-intellect",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "int",
+          "value": 2,
+          "max": 20
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7137,7 +7266,14 @@
     {
       "id": "srd51:item/ioun-stone-of-leadership",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "cha",
+          "value": 2,
+          "max": 20
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7165,7 +7301,13 @@
     {
       "id": "srd51:item/ioun-stone-of-protection",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "ac",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7207,7 +7349,14 @@
     {
       "id": "srd51:item/ioun-stone-of-strength",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "abilityBonus",
+          "ability": "str",
+          "value": 2,
+          "max": 20
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7292,7 +7441,13 @@
     {
       "id": "srd51:item/luck-blade",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "save",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8298,13 +8453,7 @@
     {
       "id": "srd51:item/ring-of-elemental-command-air",
       "kind": "item",
-      "effects": [
-        {
-          "type": "defense",
-          "kind": "resistance",
-          "damage": "lightning"
-        }
-      ],
+      "effects": [],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8319,13 +8468,7 @@
     {
       "id": "srd51:item/ring-of-elemental-command-earth",
       "kind": "item",
-      "effects": [
-        {
-          "type": "defense",
-          "kind": "resistance",
-          "damage": "acid"
-        }
-      ],
+      "effects": [],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8340,13 +8483,7 @@
     {
       "id": "srd51:item/ring-of-elemental-command-fire",
       "kind": "item",
-      "effects": [
-        {
-          "type": "defense",
-          "kind": "resistance",
-          "damage": "fire"
-        }
-      ],
+      "effects": [],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8466,7 +8603,18 @@
     {
       "id": "srd51:item/ring-of-protection",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "ac",
+          "value": 1
+        },
+        {
+          "type": "modifier",
+          "target": "save",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8751,7 +8899,13 @@
     {
       "id": "srd51:item/ring-of-swimming",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "movement",
+          "mode": "swim",
+          "feet": 40
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8862,7 +9016,13 @@
     {
       "id": "srd51:item/robe-of-eyes",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "sense",
+          "sense": "darkvision",
+          "range": 120
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8892,7 +9052,13 @@
     {
       "id": "srd51:item/robe-of-stars",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "save",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -8907,7 +9073,24 @@
     {
       "id": "srd51:item/robe-of-the-archmagi",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "unarmoredDefense",
+          "base": 15,
+          "add": [],
+          "shield": true
+        },
+        {
+          "type": "modifier",
+          "target": "spellDc",
+          "value": 2
+        },
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 2
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9085,7 +9268,13 @@
     {
       "id": "srd51:item/slippers-of-spider-climbing",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "movement",
+          "mode": "climb",
+          "feet": "walk"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9355,7 +9544,23 @@
     {
       "id": "srd51:item/staff-of-power",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "ac",
+          "value": 2
+        },
+        {
+          "type": "modifier",
+          "target": "save",
+          "value": 2
+        },
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 2
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9400,7 +9605,13 @@
     {
       "id": "srd51:item/staff-of-the-magi",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 2
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9430,7 +9641,13 @@
     {
       "id": "srd51:item/staff-of-the-woodlands",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 2
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9489,7 +9706,23 @@
     {
       "id": "srd51:item/stone-of-good-luck-luckstone",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "save",
+          "value": 1
+        },
+        {
+          "type": "modifier",
+          "target": "skill",
+          "value": 1
+        },
+        {
+          "type": "modifier",
+          "target": "initiative",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9859,7 +10092,13 @@
     {
       "id": "srd51:item/wand-of-the-war-mage-1",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 1
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9874,7 +10113,13 @@
     {
       "id": "srd51:item/wand-of-the-war-mage-2",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 2
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -9889,7 +10134,13 @@
     {
       "id": "srd51:item/wand-of-the-war-mage-3",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "spellAttack",
+          "value": 3
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {

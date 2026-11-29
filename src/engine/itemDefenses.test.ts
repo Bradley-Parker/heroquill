@@ -20,9 +20,10 @@ describe("the resistances of the magic items of the SRD", () => {
     expect(sheetWith("srd51", ["dragon-scale-mail-silver"]).defenses.resistance).toEqual(["cold"]);
     expect(sheetWith("srd51", ["dragon-scale-mail-green"]).defenses.resistance).toEqual(["poison"]);
     expect(sheetWith("srd51", ["staff-of-frost"]).defenses.resistance).toEqual(["cold"]);
-    expect(sheetWith("srd51", ["ring-of-elemental-command-earth"]).defenses.resistance).toEqual([
-      "acid",
-    ]);
+  });
+
+  it("leave out the ring of elemental command: its resistance comes only after slaying an elemental", () => {
+    expect(sheetWith("srd51", ["ring-of-elemental-command-earth"]).defenses.resistance).toEqual([]);
   });
 
   it("do not count while the item is only carried", () => {
