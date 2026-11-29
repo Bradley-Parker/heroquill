@@ -8,7 +8,7 @@ import {
 } from "../../app/printSettings";
 import { printsNothing } from "../../app/printSettings.logic";
 import { content, printSheet } from "../../app/store";
-import { guidePath } from "../../content/news";
+import { guidePath } from "../../content/links";
 import { type UiKey, ui } from "../../i18n/ui";
 import { collectSpellRows } from "../spellRows";
 import { Cards } from "./CardsGroup";

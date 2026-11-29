@@ -3,7 +3,7 @@ import { language } from "../app/language";
 import { showView, view } from "../app/navigation";
 import { endTour, nextStop, previousStop, tourLength, tourStep } from "../app/tour";
 import { type Box, TOUR_STEPS, cardGoesBelow, spotAround } from "../app/tour.logic";
-import { guidePath } from "../content/news";
+import { guidePath } from "../content/links";
 import { type UiKey, ui } from "../i18n/ui";
 
 /** The first element of a selector list that is on the screen (the summary has two places). */

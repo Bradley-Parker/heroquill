@@ -11,7 +11,7 @@ import {
 } from "../app/store";
 import { loadUserPacks, userPacks, userPacksReady } from "../app/userPacks";
 import { loadContent } from "../content/browser";
-import { DISCORD_URL } from "../content/news";
+import { DISCORD_URL } from "../content/links";
 import { ui } from "../i18n/ui";
 import { CharacterBar } from "./CharacterBar";
 import { Credits } from "./Credits";

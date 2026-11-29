@@ -1,4 +1,5 @@
-import { type ChangelogEntry, type Translated, pick } from "./news";
+import { type Translated, pick } from "./links";
+import type { ChangelogEntry } from "./news";
 
 /** `1.12.3 beta` is [1, 12, 3]. Anything that is not a version is [0]. */
 export function versionNumbers(version: string): number[] {

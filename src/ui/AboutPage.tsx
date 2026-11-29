@@ -1,9 +1,26 @@
+import { signal } from "@preact/signals";
+import { useEffect } from "preact/hooks";
 import { aboutTab } from "../app/about";
 import { language } from "../app/language";
 import { leavePage, showView } from "../app/navigation";
 import { VERSION } from "../app/version";
-import { CHANGELOG, DISCORD_URL, ROADMAP, contributePath, newsPath, pick } from "../content/news";
+import { DISCORD_URL, contributePath, newsPath, pick } from "../content/links";
+import type { ChangelogEntry, RoadmapItem } from "../content/news";
 import { type UiKey, ui } from "../i18n/ui";
+
+/** The changelog and the roadmap, loaded the first time one of their tabs is open (the changelog
+ * is hundreds of KB in five languages, so it stays out of the main bundle; it is still precached). */
+const news = signal<{ CHANGELOG: ChangelogEntry[]; ROADMAP: RoadmapItem[] } | undefined>(undefined);
+let newsLoading: Promise<void> | undefined;
+
+function useNews() {
+  useEffect(() => {
+    newsLoading ??= import("../content/news").then((module) => {
+      news.value = module;
+    });
+  }, []);
+  return news.value;
+}
 
 const REPO_URL = "https://github.com/Mystikal91/heroquill";
 const TABS = ["home", "roadmap", "changelog"] as const;
@@ -68,11 +85,12 @@ const OnTheWeb = () => (
 );
 
 function Roadmap() {
+  const loaded = useNews();
   return (
     <>
       <p>{ui("about.roadmap.intro")}</p>
       <ul class="about-list">
-        {ROADMAP.map((item) => (
+        {loaded?.ROADMAP.map((item) => (
           <li key={item.id}>{pick(item.text, language.value)}</li>
         ))}
       </ul>
@@ -82,11 +100,12 @@ function Roadmap() {
 }
 
 function Changelog() {
+  const loaded = useNews();
   return (
     <>
       <p>{ui("about.changelog.intro")}</p>
       <OnTheWeb />
-      {CHANGELOG.map((entry) => (
+      {loaded?.CHANGELOG.map((entry) => (
         <section key={entry.version}>
           <h3>
             {ui("about.changelog.version", { version: entry.version })}{" "}

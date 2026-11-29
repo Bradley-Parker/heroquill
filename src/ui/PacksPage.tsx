@@ -17,7 +17,7 @@ import {
   sameAddressPack,
   userPacks,
 } from "../app/userPacks";
-import { guidePath } from "../content/news";
+import { guidePath } from "../content/links";
 import { brokenReferences } from "../data/schema";
 import { type UiKey, ui } from "../i18n/ui";
 import { type UserPackRecord, addressesOf, shortAddress } from "../storage/packs";

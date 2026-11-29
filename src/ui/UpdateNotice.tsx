@@ -1,6 +1,6 @@
 import { language } from "../app/language";
 import { applyUpdate, updateNews } from "../app/updates";
-import { newsPath } from "../content/news";
+import { newsPath } from "../content/links";
 import { summaryOf } from "../content/whatsNew.logic";
 import { ui } from "../i18n/ui";
 

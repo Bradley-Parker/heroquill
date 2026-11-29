@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && tsx scripts/build-site.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/check-precache.mjs && tsx scripts/build-site.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p workers/room-relay --noEmit",
     "lint": "biome check .",

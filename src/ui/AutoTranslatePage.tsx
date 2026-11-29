@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import { askConfirm } from "../app/confirm";
 import { language } from "../app/language";
 import { leavePage } from "../app/navigation";
-import { guidePath } from "../content/news";
+import { guidePath } from "../content/links";
 import { type UiKey, ui } from "../i18n/ui";
 import {
   autoError,
