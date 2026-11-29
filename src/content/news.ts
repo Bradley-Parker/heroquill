@@ -23,6 +23,28 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.41.1",
+    date: "2026-11-29",
+    notes: [
+      {
+        kind: "improvement",
+        en: "The app opens faster: the changelog and the roadmap (about 440 KB) no longer slow down the start, because they load only when you open their tabs in About, and they stay readable without a connection too.",
+        it: "L'app si apre più in fretta: il changelog e la roadmap (circa 440 KB) non rallentano più l'avvio, perché si caricano solo quando apri le loro schede in Info, e restano leggibili anche senza connessione.",
+        fr: "L'application s'ouvre plus vite : l'historique et la feuille de route (environ 440 Ko) ne ralentissent plus le démarrage, car ils ne se chargent que lorsque tu ouvres leurs onglets dans À propos, et ils restent lisibles même sans connexion.",
+        de: "Die App öffnet sich schneller: Changelog und Roadmap (etwa 440 KB) bremsen den Start nicht mehr, weil sie erst geladen werden, wenn du ihre Tabs unter Info öffnest, und sie bleiben auch ohne Verbindung lesbar.",
+        es: "La app se abre más rápido: los cambios y la hoja de ruta (unos 440 KB) ya no frenan el inicio, porque solo se cargan cuando abres sus pestañas en Acerca de, y siguen pudiéndose leer sin conexión.",
+      },
+      {
+        kind: "fix",
+        en: "Heroquill always opens offline: with 1.41 the main file of the app had grown too big for the offline copy, and it had been patched in a hurry; now it is properly fixed.",
+        it: "Heroquill si apre sempre anche offline: con la 1.41 il file principale dell'app era diventato troppo grande per la copia offline, ed era stato sistemato in fretta; ora è a posto per davvero.",
+        fr: "Heroquill s'ouvre toujours hors ligne : avec la 1.41, le fichier principal de l'application était devenu trop gros pour la copie hors ligne et avait été réparé à la hâte ; c'est maintenant corrigé pour de bon.",
+        de: "Heroquill öffnet sich immer auch offline: Mit 1.41 war die Hauptdatei der App zu groß für die Offline-Kopie geworden und wurde in Eile geflickt; jetzt ist es richtig behoben.",
+        es: "Heroquill se abre siempre sin conexión: con la 1.41 el archivo principal de la app se había vuelto demasiado grande para la copia sin conexión y se había arreglado deprisa; ahora está bien resuelto.",
+      },
+    ],
+  },
+  {
     version: "1.41",
     date: "2026-11-29",
     notes: [
