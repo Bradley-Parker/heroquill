@@ -36,6 +36,14 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: "improvement",
+        en: "The panels in the tabs of the Play screen are rearranged to make it easier to use, by what belongs together and what matters most.",
+        it: "Riorganizzati i pannelli nelle schede della sezione Gioca per essere più comoda da usare, in funzione della coerenza e della priorità fra i pannelli.",
+        fr: "Les panneaux des onglets de l'écran Jouer sont réorganisés pour le rendre plus pratique, selon ce qui va ensemble et ce qui compte le plus.",
+        de: "Die Felder in den Reitern von Spielen sind neu geordnet, damit es bequemer zu bedienen ist: nach dem, was zusammengehört, und nach dem, was am wichtigsten ist.",
+        es: "Los paneles de las pestañas de Jugar se han reorganizado para que sea más cómodo de usar, según lo que va junto y lo que importa más.",
+      },
+      {
+        kind: "improvement",
         en: "The backpack in Play is more compact: how many you have now sits beside the name (Arrows ×20), so a pile of things takes the same room as a single one and you find what you need with less scrolling.",
         it: "In Gioca lo zaino è più compatto: la quantità ora sta accanto al nome (Frecce ×20), così una pila di oggetti occupa lo stesso spazio di uno solo e trovi quello che ti serve scorrendo meno.",
         fr: "Dans Jouer, le sac à dos est plus compact : la quantité est maintenant à côté du nom (Flèches ×20), si bien qu'une pile d'objets prend la même place qu'un seul et tu trouves ce qu'il te faut en faisant moins défiler.",
