@@ -1,10 +1,10 @@
 /**
- * How the panels of the Play screen are spread over two or three columns on a wide screen. They
- * keep a meaning: the panels that belong together are one group and stay in one column, the
- * groups follow one another as a player reaches for them (how am I, what do I do, what do I roll,
- * what do I have, who am I), and the columns are cut from that line where they come out of about
- * the same height. The heights are estimated from what the character has: a rogue with two
- * features and a monk with twenty-five do not need the same plan.
+ * How the panels of the Play screen are spread over two or three columns on a wide screen. Each
+ * column has a theme and starts with it, the most used panel first: how am I (and what I roll to
+ * resist), my turn, magic. What is used less (what I carry, rests, features, notes) is the tail:
+ * it goes, a theme at a time, where the columns are shortest, so they come out of about the same
+ * height. The heights are estimated from what the character has: a rogue with two features and a
+ * monk with twenty-five do not need the same plan.
  *
  * The person can arrange the panels themselves (`app/playLayout.ts`): `arrange` gives the columns
  * they set for the number of columns on screen, or builds them from another arrangement of theirs
@@ -13,27 +13,42 @@
 
 import { type Columns, type Count, type PlayLayout, canHide } from "../../app/playLayout";
 
-/** The groups, in the order they are read. A panel that is missing for the character leaves its group. */
-export const GROUPS: readonly (readonly string[])[] = [
-  // How am I: hit points, dying, conditions, rage and shapes.
-  ["hp", "death", "conditions", "rage"],
-  // What do I do: attacks and the things done with an action.
-  ["attacks", "actions"],
-  // Spells and the slots they take.
-  ["slots", "spells"],
-  ["companions"],
-  // What do I roll.
-  ["checks"],
-  // What I have to use and get back.
-  ["classres", "hitdice", "rests"],
-  // Who I am.
-  ["features"],
-  // What I wear and carry, and what it is worth.
+/** How am I: hit points, dying, rage and shapes, conditions and the effects in force. */
+const STATE = ["hp", "death", "rage", "conditions"];
+/** What I do on my turn. */
+const TURN = ["attacks", "actions", "classres", "companions"];
+/** Spells and the slots they take. */
+const MAGIC = ["slots", "spells"];
+/** What I roll: checks and saving throws. */
+const ROLLS = ["checks"];
+
+/** The tail, in the order it is read in a column: what I carry, resting, who I am, notes. */
+export const TAIL: readonly (readonly string[])[] = [
   ["inventory", "coins"],
+  ["rests", "hitdice"],
+  ["features"],
+  ["notes"],
 ];
 
-/** Panels that sit anywhere: they go at the end of the shortest column. */
-export const FILLERS: readonly string[] = ["notes"];
+/** The themes: panels of one theme are kept together. A panel the character lacks leaves its theme. */
+export const GROUPS: readonly (readonly string[])[] = [STATE, TURN, MAGIC, ROLLS, ...TAIL];
+
+/** Every panel in the order of one column: the themes as they are read. */
+const DEFAULT_LINE: readonly string[] = GROUPS.flat();
+
+/**
+ * The head of each column. With three columns: how I am, my turn, magic; without magic the rolls
+ * take the third column, with it they go under the conditions, since saving throws are defence.
+ * With two: how I am and what I roll, then everything done on a turn, magic included.
+ */
+function heads(columns: 2 | 3, magic: boolean): string[][] {
+  if (columns === 2)
+    return [
+      [...STATE, ...ROLLS],
+      [...TURN, ...MAGIC],
+    ];
+  return magic ? [[...STATE, ...ROLLS], TURN, MAGIC] : [STATE, TURN, ROLLS];
+}
 
 /** What a character has, as far as the height of the panels goes. */
 export interface LayoutFacts {
@@ -90,11 +105,11 @@ export function estimateHeights(f: LayoutFacts): Record<string, number> {
 const SPLIT_COST = 250;
 
 /**
- * Splits the panels, in the order of the groups, into `columns` runs where the tallest column is
- * as short as it can be, counting a cut inside a group as `SPLIT_COST` more; then the columns are
- * as even as can be. The fillers go at the end of the shortest column. Returns the panels of each.
- * With `order` (an arrangement of the person, read column after column) the line is that order and
- * not the groups', and the fillers are part of it.
+ * The columns of the screen. Without `order` each column starts with its theme (`heads`) and the
+ * tail goes, a theme at a time and the tallest first, to the shortest column; in a column the tail
+ * keeps its reading order. With `order` (an arrangement of the person, read column after column)
+ * that line is cut into `columns` runs where the tallest column is as short as it can be, counting
+ * a cut inside a theme as `SPLIT_COST` more; then the columns are as even as can be.
  */
 export function planColumns(
   columns: Count,
@@ -102,12 +117,27 @@ export function planColumns(
   present: (panel: string) => boolean,
   order?: readonly string[],
 ): string[][] {
-  const groups = GROUPS.map((g) => g.filter(present)).filter((g) => g.length > 0);
-  const fillers = order ? [] : FILLERS.filter(present);
-  const line = order ? completeLine(order, present) : groups.flat();
-  if (columns === 1) return [[...line, ...fillers]];
-
   const high = (panel: string) => heights[panel] ?? 0;
+  if (!order) {
+    if (columns === 1) return [DEFAULT_LINE.filter(present)];
+    const magic = MAGIC.some(present);
+    const plan = heads(columns, magic).map((col) => col.filter(present));
+    const tall = (col: string[]) => col.reduce((sum, panel) => sum + high(panel), 0);
+    const tail = TAIL.map((g) => g.filter(present)).filter((g) => g.length > 0);
+    const sizes = plan.map(tall);
+    const placed = plan.map(() => new Set<string[]>());
+    for (const theme of [...tail].sort((a, b) => tall(b) - tall(a))) {
+      const shortest = sizes.indexOf(Math.min(...sizes));
+      placed[shortest]?.add(theme);
+      sizes[shortest] = (sizes[shortest] ?? 0) + tall(theme);
+    }
+    return plan.map((col, i) => [...col, ...tail.filter((t) => placed[i]?.has(t)).flat()]);
+  }
+
+  const groups = GROUPS.map((g) => g.filter(present)).filter((g) => g.length > 0);
+  const line = completeLine(order, present);
+  if (columns === 1) return [line];
+
   const prefix = [0];
   for (const panel of line) prefix.push((prefix[prefix.length - 1] ?? 0) + high(panel));
   const span = (from: number, to: number) => (prefix[to] ?? 0) - (prefix[from] ?? 0);
@@ -138,25 +168,8 @@ export function planColumns(
     }
   }
   const edges = [0, ...chosen, n];
-  const plan = edges.slice(0, -1).map((from, i) => line.slice(from, edges[i + 1]));
-
-  for (const filler of fillers) {
-    let shortest = 0;
-    let least = Number.POSITIVE_INFINITY;
-    plan.forEach((col, i) => {
-      const h = col.reduce((sum, panel) => sum + high(panel), 0);
-      if (h < least) {
-        least = h;
-        shortest = i;
-      }
-    });
-    plan[shortest]?.push(filler);
-  }
-  return plan;
+  return edges.slice(0, -1).map((from, i) => line.slice(from, edges[i + 1]));
 }
-
-/** Every panel in its default order: the groups, then the fillers. */
-const DEFAULT_LINE: readonly string[] = [...GROUPS.flat(), ...FILLERS];
 
 /** An order made whole: what `present` lets through, once each, then the panels it left out. */
 function completeLine(order: readonly string[], present: (panel: string) => boolean): string[] {

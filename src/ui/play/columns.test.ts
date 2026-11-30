@@ -32,21 +32,35 @@ const noMagic = (panel: string) => panel !== "slots" && panel !== "spells";
 const tall = (col: string[], h: Record<string, number>) => col.reduce((s, p) => s + (h[p] ?? 0), 0);
 
 describe("the columns of the Play screen", () => {
-  it("is one column of everything on a phone, in the order of the groups", () => {
+  it("is one column of everything on a phone, in the order of the themes", () => {
     const [only] = planColumns(1, estimateHeights(facts()), everything);
-    expect(only?.slice(0, 4)).toEqual(["hp", "death", "conditions", "rage"]);
+    expect(only?.slice(0, 4)).toEqual(["hp", "death", "rage", "conditions"]);
     expect(only?.at(-1)).toBe("notes");
   });
 
-  it("keeps every panel once and the panels in the order of the groups", () => {
+  it("keeps every panel once", () => {
     for (const columns of [2, 3] as const) {
       const plan = planColumns(columns, estimateHeights(facts({ spells: 6 })), everything);
       const all = plan.flat();
       expect(new Set(all).size).toBe(all.length);
-      expect(all.length).toBe(GROUPS.flat().length + 1);
-      // Read column after column, the panels follow the line of the groups (the notes go anywhere).
-      expect(all.filter((p) => p !== "notes")).toEqual(GROUPS.flat());
+      expect(all.length).toBe(GROUPS.flat().length);
     }
+  });
+
+  it("starts each column with its theme, the most used panel first", () => {
+    const h = estimateHeights(facts({ spells: 6, features: 30 }));
+    const firsts = (plan: string[][]) => plan.map((col) => col[0]);
+    // Three columns: how I am, my turn, magic; the rolls go under the conditions.
+    const three = planColumns(3, h, everything);
+    expect(firsts(three)).toEqual(["hp", "attacks", "slots"]);
+    expect(three[0]?.slice(0, 5)).toEqual(["hp", "death", "rage", "conditions", "checks"]);
+    expect(three[1]?.slice(0, 4)).toEqual(["attacks", "actions", "classres", "companions"]);
+    // Without magic the rolls have the third column.
+    expect(firsts(planColumns(3, h, noMagic))).toEqual(["hp", "attacks", "checks"]);
+    // Two columns: how I am and what I roll, then the turn with its magic.
+    const two = planColumns(2, h, everything);
+    expect(firsts(two)).toEqual(["hp", "attacks"]);
+    expect(two[1]?.slice(4, 6)).toEqual(["slots", "spells"]);
   });
 
   it("keeps a group in one column unless that makes a column much taller", () => {
@@ -82,14 +96,24 @@ describe("the columns of the Play screen", () => {
     }
   });
 
-  it("changes with the character: a long features list has a column to itself", () => {
+  it("changes with the character: the tail goes where there is room", () => {
     const small = planColumns(3, estimateHeights(facts({ features: 3 })), noMagic);
     const big = planColumns(3, estimateHeights(facts({ features: 30 })), noMagic);
     expect(small).not.toEqual(big);
-    // With thirty features the column of the features holds little else: what goes with them
-    // (what is worn, the money, the notes) and nothing of the combat groups.
+    // With thirty features the features take the shortest column, under the rolls, and leave
+    // what is carried and the rests to the others.
     const withFeatures = big.find((col) => col.includes("features")) ?? [];
-    expect(withFeatures.filter((p) => ["hp", "attacks", "checks"].includes(p))).toEqual([]);
+    expect(withFeatures[0]).toBe("checks");
+    expect(withFeatures).not.toContain("inventory");
+  });
+
+  it("keeps the tail in its reading order inside a column", () => {
+    const plan = planColumns(2, estimateHeights(facts({ features: 2, pack: 1 })), noMagic);
+    const tail = ["inventory", "coins", "rests", "hitdice", "features", "notes"];
+    for (const col of plan) {
+      const mine = col.filter((p) => tail.includes(p));
+      expect(mine).toEqual(tail.filter((p) => mine.includes(p)));
+    }
   });
 
   describe("the arrangement of the person", () => {
@@ -126,7 +150,7 @@ describe("the columns of the Play screen", () => {
       // Everything the character has is there once, though the person named only three panels.
       const all = plan.flat();
       expect(new Set(all).size).toBe(all.length);
-      expect(all.length).toBe(GROUPS.flat().length - 2 + 1);
+      expect(all.length).toBe(GROUPS.flat().length - 2);
       expect(plan[2]?.length).toBeGreaterThan(0);
     });
 

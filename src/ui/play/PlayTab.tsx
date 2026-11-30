@@ -92,14 +92,17 @@ interface PanelDef {
 }
 
 /**
- * Every panel of the screen, with the part of the phone it belongs to and where it sits in it. The
- * keys are in the order a phone shows them when two panels have the same place.
+ * Every panel of the screen, with the part of the phone it belongs to and where it sits in it: in
+ * each part what is used every turn comes first, then what is used every fight, then the rest. The
+ * conditions come last in combat because the bar at the top already counts them. The class
+ * resources are spent on a turn, so they are in combat, beside the actions.
  */
 const PANELS: Record<PanelKey, PanelDef> = {
   hp: { group: "combat", order: 1, render: () => <HitPoints /> },
+  death: { group: "combat", order: 2, render: () => <DeathSaves /> },
   rage: {
     group: "combat",
-    order: 4,
+    order: 3,
     render: () => (
       <>
         <Rage />
@@ -107,21 +110,20 @@ const PANELS: Record<PanelKey, PanelDef> = {
       </>
     ),
   },
-  death: { group: "combat", order: 2, render: () => <DeathSaves /> },
-  hitdice: { group: "resources", order: 2, render: () => <HitDice /> },
-  rests: { group: "resources", order: 3, render: () => <Rests /> },
-  classres: { group: "resources", order: 1, render: () => <ClassResources /> },
-  coins: { group: "resources", order: 5, render: () => <CoinsPanel /> },
-  inventory: { group: "resources", order: 4, render: () => <PlayInventory /> },
-  conditions: { group: "combat", order: 3, render: () => <Conditions /> },
-  companions: { group: "combat", order: 8, render: () => <Companions /> },
-  features: { group: "resources", order: 6, render: () => <PlayFeatures /> },
-  notes: { group: "resources", order: 7, render: () => <PlayNotes /> },
-  attacks: { group: "combat", order: 6, render: () => <AttackRolls /> },
-  actions: { group: "combat", order: 7, render: () => <ActionsPanel /> },
-  checks: { group: "checks", order: 1, render: () => <CheckRolls /> },
+  attacks: { group: "combat", order: 4, render: () => <AttackRolls /> },
+  actions: { group: "combat", order: 5, render: () => <ActionsPanel /> },
+  classres: { group: "combat", order: 6, render: () => <ClassResources /> },
+  companions: { group: "combat", order: 7, render: () => <Companions /> },
+  conditions: { group: "combat", order: 8, render: () => <Conditions /> },
   slots: { group: "magic", order: 1, render: () => <Slots /> },
   spells: { group: "magic", order: 2, render: () => <PlaySpells /> },
+  checks: { group: "checks", order: 1, render: () => <CheckRolls /> },
+  inventory: { group: "resources", order: 1, render: () => <PlayInventory /> },
+  coins: { group: "resources", order: 2, render: () => <CoinsPanel /> },
+  rests: { group: "resources", order: 3, render: () => <Rests /> },
+  hitdice: { group: "resources", order: 4, render: () => <HitDice /> },
+  features: { group: "resources", order: 5, render: () => <PlayFeatures /> },
+  notes: { group: "resources", order: 6, render: () => <PlayNotes /> },
 };
 
 /** What the character has, for the estimate of how tall each panel is (see `columns.ts`). */
@@ -203,7 +205,7 @@ export function PlayTab() {
   if (!c || !s) return null;
   const hasMagic = s.spellcasters.length > 0 || collectSpellRows(c, s).length > 0;
   const groups: PlayGroup[] = hasMagic
-    ? ["combat", "checks", "magic", "resources"]
+    ? ["combat", "magic", "checks", "resources"]
     : ["combat", "checks", "resources"];
   // A part that is not there (no magic) opens the first one.
   const open = groups.includes(playGroup.value) ? playGroup.value : "combat";
