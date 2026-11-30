@@ -73,6 +73,9 @@ and Aurora Legacy that you already own.
   Dexterity, Flurry of Blows, and the monk's weapons with the same die. The claws, bite, horns,
   hooves and talons of the species of the official books (Tabaxi, Tortle, Lizardfolk, Minotaur,
   Centaur, Satyr, Aarakocra, Leonin) give it their own die and damage, even with a weapon in hand.
+- The inventory at the table: the places of the body, the backpack with *Use* for potions and gear,
+  and a × (or *Remove* in the window of a place) that takes an item out, with an undo; the Sheet has
+  the same board.
 - Quick numbers: a strip under the tabs on a wide screen (armor class as a crest, initiative, speed,
   passive Perception, proficiency, martial and spell save DCs) and, on a phone, a button that opens a
   window with all of them. Each one can be tapped to see how it adds up.

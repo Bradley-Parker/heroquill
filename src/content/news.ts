@@ -23,6 +23,36 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.42",
+    date: "2026-11-30",
+    notes: [
+      {
+        kind: "feature",
+        en: "You can take an item out of your inventory straight from the Sheet or while you play, without going back to Build: everything in the backpack has a small ×, and when you tap a place of the body you find Remove beside Take off; if it was a mistake, Undo puts it back where it was, worn, customized and as many as before.",
+        it: "Puoi togliere un oggetto dall'inventario direttamente dalla Scheda o mentre giochi, senza tornare a Crea: ogni cosa nello zaino ha una piccola × e, quando tocchi uno slot del corpo, trovi Rimuovi accanto a Togli; se hai sbagliato, Annulla lo rimette dov'era, equipaggiato, personalizzato e con la stessa quantità di prima.",
+        fr: "Tu peux retirer un objet de ton inventaire directement depuis la Feuille ou pendant que tu joues, sans revenir à Créer : chaque chose du sac à dos a une petite ×, et quand tu touches un emplacement du corps tu trouves Jeter à côté de Retirer ; si c'était une erreur, Annuler le remet là où il était, porté, personnalisé et en même quantité qu'avant.",
+        de: "Du kannst einen Gegenstand direkt auf dem Bogen oder beim Spielen aus deinem Inventar nehmen, ohne zurück zu Erstellen zu gehen: Alles im Rucksack hat ein kleines ×, und wenn du auf einen Platz am Körper tippst, findest du Entfernen neben Ablegen; war es ein Versehen, legt Rückgängig ihn wieder dorthin, wo er war, getragen, angepasst und in derselben Menge wie vorher.",
+        es: "Puedes quitar un objeto de tu inventario directamente desde la Hoja o mientras juegas, sin volver a Crear: cada cosa de la mochila tiene una pequeña ×, y cuando tocas un hueco del cuerpo encuentras Desechar junto a Quitar; si fue un error, Deshacer lo devuelve a donde estaba, equipado, personalizado y con la misma cantidad que antes.",
+      },
+      {
+        kind: "improvement",
+        en: "The backpack in Play is more compact: how many you have now sits beside the name (Arrows ×20), so a pile of things takes the same room as a single one and you find what you need with less scrolling.",
+        it: "In Gioca lo zaino è più compatto: la quantità ora sta accanto al nome (Frecce ×20), così una pila di oggetti occupa lo stesso spazio di uno solo e trovi quello che ti serve scorrendo meno.",
+        fr: "Dans Jouer, le sac à dos est plus compact : la quantité est maintenant à côté du nom (Flèches ×20), si bien qu'une pile d'objets prend la même place qu'un seul et tu trouves ce qu'il te faut en faisant moins défiler.",
+        de: "Im Spiel ist der Rucksack kompakter: Die Anzahl steht jetzt neben dem Namen (Pfeile ×20), sodass ein Stapel so viel Platz braucht wie ein einzelnes Stück und du mit weniger Scrollen findest, was du brauchst.",
+        es: "En Jugar la mochila es más compacta: la cantidad ahora está junto al nombre (Flechas ×20), así que una pila de cosas ocupa lo mismo que una sola y encuentras lo que necesitas desplazándote menos.",
+      },
+      {
+        kind: "improvement",
+        en: "The website has two new guides, in the five languages: one for DMs looking for a free D&D 5e initiative tracker, and one on making a character in Italian, French, German or Spanish, with the official SRD translations, metric units and the sheet in your language; the automatic translation guide now covers Aurora and homebrew content too.",
+        it: "Il sito ha due nuove guide, nelle cinque lingue: una per i master che cercano un tracker di iniziativa gratuito per D&D 5e, e una su come creare un personaggio in italiano, francese, tedesco o spagnolo, con le traduzioni ufficiali dell'SRD, le unità metriche e la scheda nella tua lingua; la guida alla traduzione automatica ora parla anche dei contenuti di Aurora e homebrew.",
+        fr: "Le site a deux nouveaux guides, dans les cinq langues : un pour les MJ qui cherchent un suivi d'initiative gratuit pour D&D 5e, et un sur la création d'un personnage en italien, français, allemand ou espagnol, avec les traductions officielles du SRD, les unités métriques et la fiche dans ta langue ; le guide de la traduction automatique parle maintenant aussi du contenu d'Aurora et homebrew.",
+        de: "Die Website hat zwei neue Anleitungen in den fünf Sprachen: eine für Spielleiter, die einen kostenlosen Initiative-Tracker für D&D 5e suchen, und eine zum Erstellen eines Charakters auf Italienisch, Französisch, Deutsch oder Spanisch, mit den offiziellen SRD-Übersetzungen, metrischen Einheiten und dem Bogen in deiner Sprache; die Anleitung zur automatischen Übersetzung behandelt jetzt auch Aurora- und Homebrew-Inhalte.",
+        es: "La web tiene dos guías nuevas, en los cinco idiomas: una para los DM que buscan un rastreador de iniciativa gratuito para D&D 5e, y otra sobre cómo crear un personaje en italiano, francés, alemán o español, con las traducciones oficiales del SRD, las unidades métricas y la hoja en tu idioma; la guía de traducción automática ahora habla también del contenido de Aurora y homebrew.",
+      },
+    ],
+  },
+  {
     version: "1.41.1",
     date: "2026-11-29",
     notes: [

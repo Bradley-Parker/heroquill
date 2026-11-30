@@ -307,14 +307,14 @@ function RemoveButton({ item, label }: { item: InventoryItem; label?: boolean })
     <button
       type="button"
       class={label ? "card-btn" : "equip-remove"}
-      aria-label={`${ui("form.remove")}: ${name}`}
-      title={ui("form.remove")}
+      aria-label={`${ui("equip.discard")}: ${name}`}
+      title={ui("equip.discard")}
       onClick={() => {
         picking.value = undefined;
         removeItem(item.itemId, name);
       }}
     >
-      {label ? ui("form.remove") : "×"}
+      {label ? ui("equip.discard") : "×"}
     </button>
   );
 }

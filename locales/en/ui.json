@@ -3047,5 +3047,6 @@
   "house.modernExhaustion.title": "2024 exhaustion",
   "house.modernExhaustion.body": "The 2014 characters use the exhaustion of the 2024 rules: each level takes 2 from every d20 test and 5 feet from the speed. The 2024 characters already have it.",
   "house.modernExhaustion.book": "Six levels, each with its own effect: disadvantage on checks, half speed, and so on.",
-  "house.modernExhaustion.with": "Level 2: −4 to every d20 test and 10 feet less speed."
+  "house.modernExhaustion.with": "Level 2: −4 to every d20 test and 10 feet less speed.",
+  "equip.discard": "Remove"
 }
