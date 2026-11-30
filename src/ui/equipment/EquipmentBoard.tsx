@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { canCustomize } from "../../app/customizeItem";
-import { putOn, takeOff } from "../../app/equipment";
+import { putOn, removeItem, takeOff } from "../../app/equipment";
 import { houseRules } from "../../app/houseRules";
 import { useItem } from "../../app/play";
 import { character, content, sheet, updateCharacter } from "../../app/store";
@@ -145,16 +145,19 @@ function SlotPicker() {
                 <b>{nameOf(held)}</b>
                 <span class="equip-detail">{detailOf(held)}</span>
               </div>
-              <button
-                type="button"
-                class="card-btn"
-                onClick={() => {
-                  takeOff(held.itemId);
-                  close();
-                }}
-              >
-                {ui("equip.takeOff")}
-              </button>
+              <span class="equip-choice-buttons">
+                <button
+                  type="button"
+                  class="card-btn"
+                  onClick={() => {
+                    takeOff(held.itemId);
+                    close();
+                  }}
+                >
+                  {ui("equip.takeOff")}
+                </button>
+                <RemoveButton item={held} label />
+              </span>
             </div>
           )}
           {candidates.length === 0 && !held && <p class="muted">{ui("equip.nothing")}</p>}
@@ -218,20 +221,28 @@ function PackRow({ item, mode }: { item: InventoryItem; mode: Mode }) {
 
   return (
     <li class="equip-pack-row">
-      {entry ? (
-        <button
-          type="button"
-          class="link equip-pack-name"
-          aria-label={`${ui("inv.info")}: ${name}`}
-          onClick={() => {
-            ruleDetail.value = item.itemId;
-          }}
-        >
-          {name}
-        </button>
-      ) : (
-        <span class="equip-pack-name">{name}</span>
-      )}
+      <span class="equip-pack-title">
+        {entry ? (
+          <button
+            type="button"
+            class="link equip-pack-name"
+            aria-label={`${ui("inv.info")}: ${name}`}
+            onClick={() => {
+              ruleDetail.value = item.itemId;
+            }}
+          >
+            {name}
+          </button>
+        ) : (
+          <span class="equip-pack-name">{name}</span>
+        )}
+        {/* At the table how many is beside the name, so a pile of arrows takes no more room than one. */}
+        {mode === "play" && item.quantity > 1 && (
+          <b class="play-item-qty" aria-label={ui("inv.quantity", { name })}>
+            ×{item.quantity}
+          </b>
+        )}
+      </span>
       <span class="equip-pack-buttons">
         {wearable && (
           <button type="button" class="card-btn" onClick={() => putOn(item.itemId)}>
@@ -248,13 +259,14 @@ function PackRow({ item, mode }: { item: InventoryItem; mode: Mode }) {
             {ui("play.use")}
           </button>
         )}
+        <RemoveButton item={item} />
       </span>
       <span class="equip-detail equip-pack-detail">
         {potionQuick
           ? [detail, ui("house.potionBonusAction.tag")].filter(Boolean).join(" · ")
           : detail}
       </span>
-      {mode === "sheet" ? (
+      {mode === "sheet" && (
         <span class="qty">
           <button
             type="button"
@@ -283,10 +295,27 @@ function PackRow({ item, mode }: { item: InventoryItem; mode: Mode }) {
             +
           </button>
         </span>
-      ) : (
-        item.quantity > 1 && <b class="play-item-qty">×{item.quantity}</b>
       )}
     </li>
+  );
+}
+
+/** Takes an item out of the inventory; the notice below offers to put it back. */
+function RemoveButton({ item, label }: { item: InventoryItem; label?: boolean }) {
+  const name = nameOf(item);
+  return (
+    <button
+      type="button"
+      class={label ? "card-btn" : "equip-remove"}
+      aria-label={`${ui("form.remove")}: ${name}`}
+      title={ui("form.remove")}
+      onClick={() => {
+        picking.value = undefined;
+        removeItem(item.itemId, name);
+      }}
+    >
+      {label ? ui("form.remove") : "×"}
+    </button>
   );
 }
 
