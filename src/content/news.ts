@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.43.1",
+    date: "2026-12-01",
+    notes: [
+      {
+        kind: "fix",
+        en: "Printing from a computer, the front page of the sheet is whole again on a single sheet of paper: with 1.43 the last lines of the left column (such as Charisma and its skills) could end up on a second sheet.",
+        it: "Stampando dal computer, la prima pagina della scheda torna intera su un solo foglio: con la 1.43 le ultime righe della colonna di sinistra (come Carisma e le sue abilità) potevano finire su un secondo foglio.",
+        fr: "En imprimant depuis un ordinateur, la première page de la fiche tient de nouveau entière sur une seule feuille : avec la 1.43, les dernières lignes de la colonne de gauche (comme le Charisme et ses compétences) pouvaient passer sur une deuxième feuille.",
+        de: "Beim Drucken vom Computer passt die erste Seite des Bogens wieder ganz auf ein einziges Blatt: Mit 1.43 konnten die letzten Zeilen der linken Spalte (etwa Charisma und seine Fertigkeiten) auf ein zweites Blatt rutschen.",
+        es: "Al imprimir desde el ordenador, la primera página de la hoja vuelve a caber entera en una sola hoja de papel: con la 1.43, las últimas líneas de la columna izquierda (como Carisma y sus habilidades) podían acabar en una segunda hoja.",
+      },
+    ],
+  },
+  {
     version: "1.43",
     date: "2026-12-01",
     notes: [
