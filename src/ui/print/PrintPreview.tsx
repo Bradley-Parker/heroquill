@@ -143,10 +143,7 @@ export function PrintPreview({
           </span>
           <ol class="print-pagebar-pages">
             {pages.map((page, i) => (
-              <li
-                key={`page-${i + 1}`}
-                class={i > 0 && pages[i - 1]?.part !== page.part ? "new-part" : undefined}
-              >
+              <li key={`page-${i + 1}`}>
                 <button
                   type="button"
                   class={i === current ? "on" : undefined}

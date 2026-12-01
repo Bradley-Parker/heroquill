@@ -523,11 +523,6 @@
   scrollbar-width: thin;
 }
 
-/* A little more room where the pages of another option begin. */
-.print-pagebar-pages li.new-part {
-  margin-left: 0.5rem;
-}
-
 .print-pagebar-pages button {
   min-width: 2.25rem;
   min-height: 2.25rem;
