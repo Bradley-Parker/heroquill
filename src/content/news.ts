@@ -23,6 +23,44 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.43",
+    date: "2026-12-01",
+    notes: [
+      {
+        kind: "feature",
+        en: "The fillable PDF now speaks Japanese, Chinese (simplified and traditional) and Korean too: when the sheet holds these characters the right font is added by itself, and you can add the others by hand to write them in the PDF, even in the empty fields. Each font weighs about 2 MB, is downloaded only the first time it is needed and then stays available offline.",
+        it: "Il PDF compilabile ora parla anche giapponese, cinese (semplificato e tradizionale) e coreano: se la scheda contiene questi caratteri, il font giusto viene aggiunto da solo, e puoi aggiungerne altri a mano per scriverli nel PDF anche nei campi vuoti. Ogni font pesa circa 2 MB, si scarica solo la prima volta che serve e poi resta disponibile anche offline.",
+        fr: "Le PDF modifiable parle maintenant aussi japonais, chinois (simplifié et traditionnel) et coréen : quand la fiche contient ces caractères, la bonne police est ajoutée toute seule, et tu peux en ajouter d'autres à la main pour les écrire dans le PDF, même dans les champs vides. Chaque police pèse environ 2 Mo, n'est téléchargée que la première fois qu'elle sert, puis reste disponible hors ligne.",
+        de: "Das ausfüllbare PDF spricht jetzt auch Japanisch, Chinesisch (vereinfacht und traditionell) und Koreanisch: Enthält der Bogen diese Zeichen, wird die passende Schrift von selbst hinzugefügt, und du kannst weitere von Hand hinzufügen, um sie im PDF zu schreiben, auch in leeren Feldern. Jede Schrift wiegt etwa 2 MB, wird nur beim ersten Mal heruntergeladen, wenn sie gebraucht wird, und bleibt danach auch offline verfügbar.",
+        es: "El PDF rellenable ahora habla también japonés, chino (simplificado y tradicional) y coreano: si la hoja contiene estos caracteres, la fuente adecuada se añade sola, y puedes añadir otras a mano para escribirlos en el PDF, incluso en los campos vacíos. Cada fuente pesa unos 2 MB, se descarga solo la primera vez que hace falta y después sigue disponible sin conexión.",
+      },
+      {
+        kind: "improvement",
+        en: "The Print page is brand new: the options sit beside the preview and stay at hand while you scroll, each one tells you how many pages it adds, and a single button prints or downloads the fillable PDF, depending on how you want it.",
+        it: "La pagina Stampa è tutta nuova: le opzioni stanno accanto all'anteprima e restano a portata di mano mentre scorri, ogni voce ti dice quante pagine aggiunge, e un solo pulsante stampa o scarica il PDF compilabile, a seconda di come lo vuoi.",
+        fr: "La page Imprimer est toute neuve : les options sont à côté de l'aperçu et restent à portée de main pendant que tu fais défiler, chacune te dit combien de pages elle ajoute, et un seul bouton imprime ou télécharge le PDF modifiable, selon ce que tu veux.",
+        de: "Die Seite Drucken ist ganz neu: Die Optionen stehen neben der Vorschau und bleiben beim Scrollen griffbereit, jede sagt dir, wie viele Seiten sie hinzufügt, und eine einzige Schaltfläche druckt oder lädt das ausfüllbare PDF herunter, je nachdem, wie du es möchtest.",
+        es: "La página Imprimir es completamente nueva: las opciones están junto a la vista previa y siguen a mano mientras te desplazas, cada una te dice cuántas páginas añade, y un solo botón imprime o descarga el PDF rellenable, según cómo lo quieras.",
+      },
+      {
+        kind: "improvement",
+        en: "The preview fits the screen and shows every page as a sheet of its own, with a bar of numbers at the top to see which page you are on and jump to the one you need.",
+        it: "L'anteprima si adatta allo schermo e mostra ogni pagina come un foglio a sé, con una barra di numeri in alto per vedere a che pagina sei e saltare a quella che ti serve.",
+        fr: "L'aperçu s'adapte à l'écran et montre chaque page comme une feuille à part, avec une barre de numéros en haut pour voir à quelle page tu es et sauter à celle qu'il te faut.",
+        de: "Die Vorschau passt sich dem Bildschirm an und zeigt jede Seite als eigenes Blatt, mit einer Zahlenleiste oben, damit du siehst, auf welcher Seite du bist, und zu der springst, die du brauchst.",
+        es: "La vista previa se adapta a la pantalla y muestra cada página como una hoja aparte, con una barra de números arriba para ver en qué página estás y saltar a la que necesitas.",
+      },
+      {
+        kind: "improvement",
+        en: "On a phone the Print page is split into two tabs, Settings and Preview, with the print button always within reach of your thumb: no more scrolling back and forth between the options and the sheets.",
+        it: "Sul telefono la pagina Stampa è divisa in due schede, Impostazioni e Anteprima, con il pulsante di stampa sempre a portata di dito: niente più scorrere avanti e indietro fra le opzioni e i fogli.",
+        fr: "Sur un téléphone, la page Imprimer est divisée en deux onglets, Réglages et Aperçu, avec le bouton d'impression toujours sous le pouce : fini les allers-retours entre les options et les feuilles.",
+        de: "Auf dem Handy ist die Seite Drucken in zwei Reiter geteilt, Einstellungen und Vorschau, mit der Drucken-Schaltfläche immer griffbereit: kein Hin- und Herscrollen mehr zwischen den Optionen und den Blättern.",
+        es: "En el móvil, la página Imprimir se divide en dos pestañas, Ajustes y Vista previa, con el botón de imprimir siempre al alcance del pulgar: se acabó desplazarse arriba y abajo entre las opciones y las hojas.",
+      },
+    ],
+  },
+  {
     version: "1.42.1",
     date: "2026-12-01",
     notes: [
