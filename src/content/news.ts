@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.43.2",
+    date: "2026-12-01",
+    notes: [
+      {
+        kind: "fix",
+        en: "The gnome of the 2024 rules finally shows the lineage you chose: in Italian, French and Spanish the Gnomish Lineage trait always showed the Rock Gnome, even when you picked the Forest Gnome. Now it has its own name and its whole text, with both options, and the two lineages, in these languages and in German, are described in the exact words of the official SRD 5.2.1 books.",
+        it: 'Lo gnomo delle regole 2024 mostra finalmente il lignaggio che hai scelto: in italiano, francese e spagnolo il tratto "Lignaggio gnomesco" mostrava sempre lo Gnomo delle rocce, anche scegliendo lo Gnomo delle foreste. Ora ha il suo nome e il testo completo, con entrambe le opzioni, e i due lignaggi, in queste lingue e in tedesco, sono descritti con le parole esatte dei manuali ufficiali SRD 5.2.1.',
+        fr: "Le gnome des règles 2024 montre enfin le lignage que tu as choisi : en italien, en français et en espagnol, le trait « Lignage gnome » montrait toujours le Gnome des roches, même en choisissant le Gnome des forêts. Il a maintenant son propre nom et son texte complet, avec les deux options, et les deux lignages, dans ces langues et en allemand, sont décrits avec les mots exacts des livres officiels du SRD 5.2.1.",
+        de: "Der Gnom der Regeln von 2024 zeigt endlich die Abstammung, die du gewählt hast: Auf Italienisch, Französisch und Spanisch zeigte das Merkmal Gnomische Abstammung immer den Felsengnom, auch wenn du den Waldgnom gewählt hattest. Jetzt hat es seinen eigenen Namen und seinen vollständigen Text mit beiden Optionen, und die zwei Abstammungen werden in diesen Sprachen und auf Deutsch mit den genauen Worten der offiziellen Bücher des SRD 5.2.1 beschrieben.",
+        es: "El gnomo de las reglas de 2024 por fin muestra el linaje que elegiste: en italiano, francés y español, el rasgo «Linaje gnomo» mostraba siempre el Gnomo de las rocas, aunque eligieras el Gnomo de los bosques. Ahora tiene su propio nombre y su texto completo, con las dos opciones, y los dos linajes, en estos idiomas y en alemán, se describen con las palabras exactas de los libros oficiales del SRD 5.2.1.",
+      },
+    ],
+  },
+  {
     version: "1.43.1",
     date: "2026-12-01",
     notes: [
