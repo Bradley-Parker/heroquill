@@ -190,7 +190,12 @@ function useNarrow(): boolean {
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches);
   useEffect(() => {
     const query = matchMedia(NARROW);
-    const change = () => setNarrow(query.matches);
+    // A printed page is narrower than that too: changing the screen while the browser prints made the
+    // front page measure itself again in the middle of it, and its last lines went to a second sheet.
+    const printing = matchMedia("print");
+    const change = () => {
+      if (!printing.matches) setNarrow(query.matches);
+    };
     query.addEventListener("change", change);
     return () => query.removeEventListener("change", change);
   }, []);

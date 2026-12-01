@@ -106,11 +106,13 @@ async function main() {
   const { proc, socket } = await launchChrome(9444);
   const { send, evaluate, errors, close } = await connect(socket);
 
-  /** Presses "Download a fillable PDF" and waits for the file. */
+  /** Chooses the fillable PDF in "How you want it", presses the button and waits for the file. */
   const downloadPdf = async (key: string): Promise<Buffer | undefined> => {
     const dir = mkdtempSync(join(tmpdir(), "hq-pdf-"));
     await send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
-    await evaluate(`document.querySelectorAll(".print-actions button")[1]?.click()`);
+    await evaluate(`document.querySelectorAll('input[name="print-output"]')[1]?.click()`);
+    await sleep(300);
+    await evaluate(`document.querySelector(".print-go-button")?.click()`);
     for (let i = 0; i < 120; i++) {
       await sleep(250);
       const done = readdirSync(dir).find((f) => f.endsWith(".pdf"));

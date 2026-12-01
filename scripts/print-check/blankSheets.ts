@@ -1,6 +1,6 @@
 // The blank fillable sheets of the website (site/sheets/), made by the app itself in a real Chrome:
 // for each language, edition and paper of `SHEETS` (site/sheets.mjs) it opens the Print tab, chooses
-// "A blank sheet" with every page and presses "Download a fillable PDF".
+// "A blank sheet" with every page, then the fillable PDF in "How you want it", and presses the button.
 //
 //   npm run build && npm run site:sheets          # serves dist/ itself
 //   PRINT_URL=http://localhost:5173/app/ npm run site:sheets
@@ -61,7 +61,8 @@ async function main() {
       await evaluate(`document.querySelectorAll(".tab")[4]?.click()`);
       await sleep(400);
       opened = await evaluate<boolean>(
-        `(() => { const blank = document.querySelectorAll('input[name="print-what"]')[1]; if (!blank) return false; blank.click(); return Boolean(document.querySelector(".p-blank-spells")); })()`,
+        // "What to print" is the first choice of the options: its second button is the blank sheet.
+        `(() => { const blank = document.querySelector(".print-seg")?.querySelectorAll("button")[1]; if (!blank) return false; blank.click(); return Boolean(document.querySelector(".p-blank-spells")); })()`,
       );
     }
     if (!opened) {
@@ -74,7 +75,10 @@ async function main() {
     await evaluate("document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 700)))");
     const dir = mkdtempSync(join(tmpdir(), "hq-sheet-"));
     await send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
-    await evaluate(`document.querySelectorAll(".print-actions button")[1]?.click()`);
+    // The fillable PDF in "How you want it", then the button.
+    await evaluate(`document.querySelectorAll('input[name="print-output"]')[1]?.click()`);
+    await sleep(300);
+    await evaluate(`document.querySelector(".print-go-button")?.click()`);
     let data: Buffer | undefined;
     for (let i = 0; i < 120 && !data; i++) {
       await sleep(250);
