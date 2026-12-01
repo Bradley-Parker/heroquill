@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { language } from "../../app/language";
 import {
   type Paper,
@@ -19,7 +19,7 @@ import { FeatureText } from "./FeatureText";
 import { FrontMore } from "./FrontMore";
 import { FrontPage } from "./FrontPage";
 import { FrontPage2024 } from "./FrontPage2024";
-import { PrintAction } from "./PrintAction";
+import { PrintButton, PrintMessages, usePrintAction } from "./PrintAction";
 import { PrintPreview, pagesText, usePrintedPages } from "./PrintPreview";
 import { SpellPages } from "./SpellPages";
 import { StoryPage } from "./StoryPage";
@@ -183,9 +183,35 @@ function ScriptFonts({ needed }: { needed: PdfScript[] }) {
   );
 }
 
+/** Narrower than this, the options and the pages are two tabs (the same width as in print.css). */
+const NARROW = "(max-width: 59.99rem)";
+
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches);
+  useEffect(() => {
+    const query = matchMedia(NARROW);
+    const change = () => setNarrow(query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  return narrow;
+}
+
+type PrintTab = "options" | "preview";
+const TAB_KEY = "print-tab";
+
+function savedTab(): PrintTab {
+  try {
+    return localStorage.getItem(TAB_KEY) === "preview" ? "preview" : "options";
+  } catch {
+    return "options";
+  }
+}
+
 /**
- * The print screen: what to print and how on one side, the pages as they will come out on the other
- * (one above the other on a phone). The pages are what the browser prints and what the PDF reads.
+ * The print screen: what to print and how on one side, the pages as they will come out on the other;
+ * on a phone they are two tabs, with the button in their bar. The pages are what the browser prints
+ * and what the PDF reads.
  */
 export function PrintView() {
   const settings = printSettings.value;
@@ -207,6 +233,20 @@ export function PrintView() {
     ...needed,
     ...PDF_SCRIPTS.filter((each) => settings.pdfScripts.includes(each) && !needed.includes(each)),
   ];
+  const action = usePrintAction(settings.output, scripts);
+  const narrow = useNarrow();
+  const [view, setView] = useState<PrintTab>(savedTab);
+  const showView = (next: PrintTab) => {
+    setView(next);
+    try {
+      localStorage.setItem(TAB_KEY, next);
+    } catch {
+      // Private windows may refuse storage: the tab is just not remembered.
+    }
+    // The new tab from its top, below the bar of the tabs.
+    const top = document.querySelector(".print-root")?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollBy({ top });
+  };
   const pdf = settings.output === "pdf";
   const fontsMb = scripts.reduce((sum, each) => sum + SCRIPT_MB[each], 0);
   const detail = [
@@ -219,8 +259,39 @@ export function PrintView() {
       {/* Paper size and margins for the real print job; the preview mimics them. */}
       <style>{`@page { size: ${PAGE_SIZE[settings.paper]}; margin: 12mm; }`}</style>
 
-      <div class="print-layout">
-        <aside class="card print-panel no-print">
+      {narrow && (
+        <div class="print-tabs no-print">
+          <div role="tablist" aria-label={ui("print.title")}>
+            {(["options", "preview"] as const).map((each) => (
+              <button
+                type="button"
+                role="tab"
+                key={each}
+                id={`print-tab-${each}`}
+                aria-selected={view === each}
+                aria-controls={each === "options" ? "print-panel" : "print-preview"}
+                class={view === each ? "on" : undefined}
+                onClick={() => showView(each)}
+              >
+                {ui(each === "options" ? "print.tab.options" : "print.tab.preview")}
+                {each === "preview" && pages.length > 0 && (
+                  <span class="print-count">{pages.length}</span>
+                )}
+              </button>
+            ))}
+          </div>
+          <PrintButton action={action} disabled={pages.length === 0} />
+        </div>
+      )}
+      {narrow && <PrintMessages action={action} />}
+
+      <div class="print-layout" data-view={narrow ? view : undefined}>
+        <aside
+          class="card print-panel no-print"
+          id="print-panel"
+          role={narrow ? "tabpanel" : undefined}
+          aria-labelledby={narrow ? "print-tab-options" : undefined}
+        >
           <h2>{ui("print.title")}</h2>
 
           <section class="print-section">
@@ -352,15 +423,29 @@ export function PrintView() {
             </div>
           </section>
 
-          <PrintAction
-            output={settings.output}
-            scripts={scripts}
-            disabled={pages.length === 0}
-            detail={detail}
-          />
+          {!narrow && (
+            <div class="print-go">
+              <PrintButton
+                action={action}
+                disabled={pages.length === 0}
+                describedBy="print-go-detail"
+              />
+              <p class="print-go-detail" id="print-go-detail">
+                {detail}
+              </p>
+              <PrintMessages action={action} />
+            </div>
+          )}
         </aside>
 
-        <PrintPreview paper={paper} pages={pages}>
+        <PrintPreview
+          paper={paper}
+          pages={pages}
+          id="print-preview"
+          hidden={narrow && view === "options"}
+          role={narrow ? "tabpanel" : undefined}
+          labelledBy={narrow ? "print-tab-preview" : undefined}
+        >
           <div class="paper" id="print-paper" ref={paper}>
             {pages.length === 0 && <p class="no-print print-nothing">{ui("print.nothing")}</p>}
             <PagePart.Provider value="sheet">

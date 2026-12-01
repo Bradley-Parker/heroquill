@@ -3061,5 +3061,7 @@
   "print.fontsHint": "Le lettere latine, greche e cirilliche sono sempre nel PDF. Aggiungi una lingua per scriverla anche nel PDF, pure nei campi vuoti: il suo font si scarica la prima volta e poi resta disponibile anche offline.",
   "print.fontNeeded": "serve a questa scheda",
   "print.fontSize": "{mb} MB",
-  "print.fontsAdded": "font {mb} MB"
+  "print.fontsAdded": "font {mb} MB",
+  "print.tab.options": "Impostazioni",
+  "print.tab.preview": "Anteprima"
 }

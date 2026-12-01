@@ -61,16 +61,25 @@ export function pagesText(n: number): string {
 /**
  * The pages as sheets of paper, drawn smaller when the screen is narrower than the paper (a
  * `transform`, which leaves the layout of the pages as it is: the PDF reads them at their real size,
- * see `writePdf`), with a bar to go to any page.
+ * see `writePdf`), with a bar to go to any page. When its tab is not shown (on a phone) it is moved
+ * out of sight rather than taken away: the pages must stay laid out, to be counted and read.
  */
 export function PrintPreview({
   paper,
   pages,
   children,
+  id,
+  hidden = false,
+  role,
+  labelledBy,
 }: {
   paper: RefObject<HTMLDivElement>;
   pages: PrintedPage[];
   children: ComponentChildren;
+  id?: string;
+  hidden?: boolean;
+  role?: "tabpanel" | undefined;
+  labelledBy?: string | undefined;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -117,7 +126,14 @@ export function PrintPreview({
   }, [pages]);
 
   return (
-    <div class="print-preview">
+    <div
+      class={`print-preview${hidden ? " print-away" : ""}`}
+      id={id}
+      role={role}
+      aria-labelledby={labelledBy}
+      aria-hidden={hidden || undefined}
+      inert={hidden}
+    >
       {pages.length > 0 && (
         <nav class="print-pagebar no-print" aria-label={ui("print.preview")}>
           <span class="print-pagebar-count">

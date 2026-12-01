@@ -3061,5 +3061,7 @@
   "print.fontsHint": "Latin, Greek and Cyrillic letters are always in the PDF. Add a language to write in it in the PDF too, even in the empty fields: its font is downloaded the first time, then kept for offline use.",
   "print.fontNeeded": "needed by this sheet",
   "print.fontSize": "{mb} MB",
-  "print.fontsAdded": "fonts {mb} MB"
+  "print.fontsAdded": "fonts {mb} MB",
+  "print.tab.options": "Settings",
+  "print.tab.preview": "Preview"
 }

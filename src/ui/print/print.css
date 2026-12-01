@@ -157,6 +157,104 @@
   min-width: 0;
 }
 
+/* ---- On a phone: two tabs, the options and the pages, with the button in their bar ---- */
+
+.print-root {
+  --print-tabs-h: 0px;
+}
+
+@media (max-width: 59.99rem) {
+  .print-root {
+    --print-tabs-h: 3.5rem;
+  }
+}
+
+.print-tabs {
+  position: sticky;
+  top: var(--tabs-height, 0px);
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  height: var(--print-tabs-h);
+  margin: 0 0 0.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.print-tabs [role="tablist"] {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.print-tabs [role="tab"] {
+  display: inline-flex;
+  flex: 1 1 0;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.print-tabs [role="tab"].on {
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.print-tabs .print-count {
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+}
+
+.print-tabs .print-go-button {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.print-tabs .print-go-button:disabled {
+  opacity: 0.5;
+}
+
+.print-tabs + .print-error {
+  margin: 0 0 0.75rem;
+}
+
+.print-layout {
+  position: relative;
+}
+
+.print-layout[data-view="preview"] > .print-panel {
+  display: none;
+}
+
+/* The pages of a tab not shown: still laid out at the width they would have (to be counted and read
+   for the PDF, which skips what is hidden), but in a box of no height, so the page does not scroll on. */
+.print-preview.print-away {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+}
+
 /* Side by side when there is room for the options and a page at a readable size. */
 @media (min-width: 60rem) {
   .print-layout {
@@ -394,7 +492,8 @@
 /* The page numbers over the preview: where you are, and a tap to go to any page. */
 .print-pagebar {
   position: sticky;
-  top: var(--tabs-height, 0px);
+  /* Right under the bar of the tabs (on a phone): a gap would show the pages scrolling through it. */
+  top: calc(var(--tabs-height, 0px) + var(--print-tabs-h));
   z-index: 2;
   display: flex;
   gap: 0.75rem;
@@ -451,32 +550,22 @@
 
 .print-preview .paper {
   transform-origin: top left;
-  /* The white of each sheet is drawn behind its page, inside the paper. */
-  isolation: isolate;
   background: transparent;
   box-shadow: none;
 }
 
 @media screen {
   /* Each page as a sheet of its own, with its margins and a gap before the next one. */
+  /* Shadows, not a pseudo-element: the text pages clip what overflows them, a shadow is never clipped,
+     and the PDF does not read shadows. The first fills the page, the second is the margin around it. */
   .print-preview .paper > .p-page {
-    position: relative;
     margin-bottom: calc(24mm + 8mm);
-    scroll-margin-top: calc(var(--tabs-height, 0px) + 4rem);
+    box-shadow: inset 0 0 0 200mm #fff, 0 0 0 12mm #fff, 0 2px 14px 12mm rgba(0, 0, 0, 0.3);
+    scroll-margin-top: calc(var(--tabs-height, 0px) + var(--print-tabs-h) + 4.5rem);
   }
 
   .print-preview .paper > .p-page:last-child {
     margin-bottom: 0;
-  }
-
-  .print-preview .paper > .p-page::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -12mm;
-    min-height: calc(var(--p-page-h) + 24mm);
-    background: #fff;
-    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
   }
 }
 
@@ -1762,6 +1851,13 @@
 
   .print-preview .paper {
     transform: none !important;
+  }
+
+  /* On a phone the pages may be in the tab not shown: they are what is printed all the same. */
+  .print-preview.print-away {
+    position: static;
+    height: auto;
+    overflow: visible;
   }
 
   .print-layout {

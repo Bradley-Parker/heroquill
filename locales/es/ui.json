@@ -3061,5 +3061,7 @@
   "print.fontsHint": "Las letras latinas, griegas y cirílicas están siempre en el PDF. Añade un idioma para escribirlo también en el PDF, incluso en los campos vacíos: su fuente se descarga la primera vez y después se guarda para usarla sin conexión.",
   "print.fontNeeded": "necesaria para esta hoja",
   "print.fontSize": "{mb} MB",
-  "print.fontsAdded": "fuentes {mb} MB"
+  "print.fontsAdded": "fuentes {mb} MB",
+  "print.tab.options": "Ajustes",
+  "print.tab.preview": "Vista previa"
 }

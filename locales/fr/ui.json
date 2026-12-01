@@ -3061,5 +3061,7 @@
   "print.fontsHint": "Les lettres latines, grecques et cyrilliques sont toujours dans le PDF. Ajoute une langue pour l'écrire aussi dans le PDF, même dans les champs vides : sa police est téléchargée la première fois, puis conservée pour l'usage hors ligne.",
   "print.fontNeeded": "nécessaire pour cette fiche",
   "print.fontSize": "{mb} Mo",
-  "print.fontsAdded": "polices {mb} Mo"
+  "print.fontsAdded": "polices {mb} Mo",
+  "print.tab.options": "Réglages",
+  "print.tab.preview": "Aperçu"
 }

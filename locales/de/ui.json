@@ -3061,5 +3061,7 @@
   "print.fontsHint": "Lateinische, griechische und kyrillische Buchstaben sind immer im PDF enthalten. Füge eine Sprache hinzu, um sie auch im PDF zu schreiben, selbst in den leeren Feldern: Die Schrift dafür wird beim ersten Mal heruntergeladen und dann für die Offline-Nutzung behalten.",
   "print.fontNeeded": "für diesen Bogen nötig",
   "print.fontSize": "{mb} MB",
-  "print.fontsAdded": "Schriften {mb} MB"
+  "print.fontsAdded": "Schriften {mb} MB",
+  "print.tab.options": "Einstellungen",
+  "print.tab.preview": "Vorschau"
 }
