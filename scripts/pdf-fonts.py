@@ -8,8 +8,16 @@ does not change. Run it again only when @fontsource/eb-garamond is updated:
 
     python -m pip install fonttools
     python scripts/pdf-fonts.py
+
+With `--cjk DIR` it also makes the fonts the person can add to the PDF for Japanese, Chinese and
+Korean (public/pdf-fonts, downloaded only when wanted), from the Noto Serif packages of Fontsource
+installed apart, since they are big and the app does not need them otherwise:
+
+    npm install --prefix DIR @fontsource/noto-serif-jp @fontsource/noto-serif-sc @fontsource/noto-serif-tc @fontsource/noto-serif-kr
+    python scripts/pdf-fonts.py --cjk DIR
 """
 
+import sys
 from pathlib import Path
 
 from fontTools.merge import Merger
@@ -49,5 +57,34 @@ def main() -> None:
     work.rmdir()
 
 
+# Each language's own file of the package (the characters in common use, with Latin and digits), so
+# no merging is needed. The names match `CJK_FILES` in src/ui/print/pdf/fonts.ts.
+CJK = {
+    "noto-serif-jp": "japanese",
+    "noto-serif-sc": "chinese-simplified",
+    "noto-serif-tc": "chinese-traditional",
+    "noto-serif-kr": "korean",
+}
+
+
+def cjk(packages: Path) -> None:
+    target = ROOT / "public" / "pdf-fonts"
+    target.mkdir(parents=True, exist_ok=True)
+    for family, subset in CJK.items():
+        font = TTFont(packages / "node_modules" / "@fontsource" / family / "files" / f"{family}-{subset}-400-normal.woff")
+        # Their substitutions turn Latin letters and brackets into full-width forms, which the PDF then
+        # spaces as wide as an ideogram; a sheet written across the page needs none of them (they are for
+        # vertical writing, proportional kana and kerning).
+        for tag in ("GSUB", "GPOS", "BASE", "vhea", "vmtx", "STAT"):
+            if tag in font:
+                del font[tag]
+        out = target / f"{family}.woff"
+        font.save(out)
+        print(f"{out.name}: {out.stat().st_size // 1024} KB, {len(font.getBestCmap())} characters")
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--cjk":
+        cjk(Path(sys.argv[2]))
+    else:
+        main()

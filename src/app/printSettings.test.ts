@@ -24,6 +24,18 @@ describe("parsePrintSettings", () => {
       ...saved,
     });
   });
+
+  it("keeps the output and only the known languages of the PDF fonts", () => {
+    const saved = { output: "pdf", pdfScripts: ["ko", "xx", "ja", 3, "ko"] };
+    expect(parsePrintSettings(JSON.stringify(saved))).toEqual({
+      ...DEFAULT_PRINT_SETTINGS,
+      output: "pdf",
+      pdfScripts: ["ja", "ko"],
+    });
+    expect(parsePrintSettings(JSON.stringify({ output: "fax", pdfScripts: "ja" }))).toEqual(
+      DEFAULT_PRINT_SETTINGS,
+    );
+  });
 });
 
 describe("printsNothing", () => {

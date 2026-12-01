@@ -10,6 +10,7 @@ import garamond400x from "@fontsource/eb-garamond/files/eb-garamond-latin-ext-40
 import garamond600x from "@fontsource/eb-garamond/files/eb-garamond-latin-ext-600-normal.woff?url";
 import fontkit from "@pdf-lib/fontkit";
 import type { PDFDocument, PDFFont } from "pdf-lib";
+import type { PdfScript } from "../../../app/printSettings.logic";
 import garamondAll400i from "./fonts/eb-garamond-400-italic.woff?url";
 import garamondAll400 from "./fonts/eb-garamond-400-normal.woff?url";
 import garamondAll600 from "./fonts/eb-garamond-600-normal.woff?url";
@@ -66,14 +67,22 @@ function load(url: string): Promise<Uint8Array> {
   return pending;
 }
 
-async function embedPart(
-  doc: PDFDocument,
-  url: string,
-  wanted: (has: (cp: number) => boolean) => boolean = () => true,
-): Promise<FacePart | undefined> {
+const parsed = new Map<string, Promise<FontkitFont>>();
+
+/** What a font file holds, read once. */
+function metricsOf(url: string): Promise<FontkitFont> {
+  let pending = parsed.get(url);
+  if (!pending) {
+    pending = load(url).then((data) => fontkit.create(data) as unknown as FontkitFont);
+    parsed.set(url, pending);
+    pending.catch(() => parsed.delete(url));
+  }
+  return pending;
+}
+
+async function embedPart(doc: PDFDocument, url: string): Promise<FacePart> {
   const data = await load(url);
-  const metrics = fontkit.create(data) as unknown as FontkitFont;
-  if (!wanted((cp) => metrics.hasGlyphForCodePoint(cp))) return undefined;
+  const metrics = await metricsOf(url);
   // Whole, not cut down to the letters on the pages, so that a person can type any letter in a field.
   // No ligatures: the PDF readers spaced the letters after a ligature too wide.
   const font = await doc.embedFont(data, {
@@ -88,31 +97,60 @@ async function embedPart(
   };
 }
 
+/** The fonts the person can add for Japanese, Chinese and Korean (`scripts/pdf-fonts.py --cjk`). */
+const CJK_FILES: Record<PdfScript, string> = {
+  ja: "noto-serif-jp.woff",
+  "zh-hans": "noto-serif-sc.woff",
+  "zh-hant": "noto-serif-tc.woff",
+  ko: "noto-serif-kr.woff",
+};
+
+/** Where a language's font is: downloaded only when it is wanted, then kept by the service worker. */
+export const cjkUrl = (script: PdfScript) =>
+  `${import.meta.env.BASE_URL}pdf-fonts/${CJK_FILES[script]}`;
+
+export interface EmbeddedFaces {
+  faces: Faces;
+  /** The fonts of the languages asked for, in that order; every face falls back to them too. */
+  extra: FacePart[];
+}
+
 /**
  * Embeds the faces the pages use, given the characters each one writes: the Latin part always, each
- * other part only when a character needs it.
+ * other part only when a character needs it, and the fonts of the languages asked for. A font that
+ * several faces share is embedded once.
  */
 export async function embedFaces(
   doc: PDFDocument,
   needs: Map<FaceKey, Set<number>>,
-): Promise<Faces> {
+  scripts: readonly PdfScript[] = [],
+): Promise<EmbeddedFaces> {
   doc.registerFontkit(fontkit);
+  const embedded = new Map<string, Promise<FacePart>>();
+  const once = (url: string) => {
+    let part = embedded.get(url);
+    if (!part) {
+      part = embedPart(doc, url);
+      embedded.set(url, part);
+    }
+    return part;
+  };
+  const extra: FacePart[] = [];
+  for (const script of scripts) extra.push(await once(cjkUrl(script)));
   const faces: Faces = new Map();
   for (const [key, codePoints] of needs) {
     const [latinUrl, ...more] = FILES[key];
-    const latin = await embedPart(doc, latinUrl);
-    if (!latin) continue;
-    const parts = [latin];
+    const parts = [await once(latinUrl)];
     for (const url of more) {
       const missing = [...codePoints].filter((cp) => !parts.some((part) => part.has(cp)));
       if (!missing.length) break;
       // A part is embedded only when it writes one of the missing characters.
-      const part = await embedPart(doc, url, (has) => missing.some(has));
-      if (part) parts.push(part);
+      const metrics = await metricsOf(url);
+      if (missing.some((cp) => metrics.hasGlyphForCodePoint(cp))) parts.push(await once(url));
     }
-    faces.set(key, parts);
+    faces.set(key, [...parts, ...extra]);
   }
-  return faces;
+  return { faces, extra };
 }
 
 /**

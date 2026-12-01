@@ -143,6 +143,343 @@
   accent-color: var(--accent);
 }
 
+/* ---- The print screen: options beside the pages (PrintView.tsx) ---- */
+
+.print-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+/* The paper is wider than a phone: its column must not grow to fit it (the preview scales it). */
+.print-layout > * {
+  min-width: 0;
+}
+
+/* Side by side when there is room for the options and a page at a readable size. */
+@media (min-width: 60rem) {
+  .print-layout {
+    grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+  }
+
+  /* The options stay in sight while the pages scroll (the theme's frame of a card sets a position too). */
+  :root[data-style] .print-layout > .print-panel {
+    position: sticky;
+    top: calc(var(--tabs-height, 0px) + 0.75rem);
+    max-height: calc(100dvh - var(--tabs-height, 0px) - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.print-panel h2 {
+  margin: 0 0 0.25rem;
+}
+
+.print-section {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.print-section h3 {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.print-seg {
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  border: 0;
+}
+
+.print-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+
+.print-seg button.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.print-options {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.print-option > label,
+.print-fonts label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+
+.print-option > label > span:first-of-type,
+.print-fonts label > span:first-of-type {
+  flex: 1 1 auto;
+}
+
+.print-option .print-seg {
+  margin: 0.1rem 0 0.4rem 1.75rem;
+}
+
+.print-panel input[type="checkbox"],
+.print-panel input[type="radio"] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* How many pages an option adds. */
+.print-count {
+  flex: none;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.print-note {
+  margin: 0.25rem 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.print-outputs {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.print-output {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.print-output.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.print-output > label {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+}
+
+.print-output > label input {
+  margin-top: 0.15rem;
+}
+
+.print-output-text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.print-output-text span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.print-fonts {
+  min-width: 0;
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.print-fonts legend {
+  float: left;
+  width: 100%;
+  margin: 0.4rem 0 0.1rem;
+  padding: 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.print-fonts ul {
+  clear: both;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.print-fonts label {
+  min-height: 2.25rem;
+  font-size: 0.95rem;
+}
+
+.print-fonts label:has(input:disabled) {
+  cursor: default;
+}
+
+.print-font-size {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.print-go {
+  padding-top: 0.9rem;
+}
+
+.print-go button.primary {
+  width: 100%;
+  min-height: 3rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.print-go button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.print-go-detail {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.print-error {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.65rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.print-nothing {
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* The page numbers over the preview: where you are, and a tap to go to any page. */
+.print-pagebar {
+  position: sticky;
+  top: var(--tabs-height, 0px);
+  z-index: 2;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.print-pagebar-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-pagebar-pages {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+/* A little more room where the pages of another option begin. */
+.print-pagebar-pages li.new-part {
+  margin-left: 0.5rem;
+}
+
+.print-pagebar-pages button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-pagebar-pages button.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+/* The paper drawn smaller than it is (PrintPreview.tsx sets the scale and the room it takes). */
+.paper-frame {
+  overflow: hidden;
+}
+
+.print-preview .paper {
+  transform-origin: top left;
+  /* The white of each sheet is drawn behind its page, inside the paper. */
+  isolation: isolate;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media screen {
+  /* Each page as a sheet of its own, with its margins and a gap before the next one. */
+  .print-preview .paper > .p-page {
+    position: relative;
+    margin-bottom: calc(24mm + 8mm);
+    scroll-margin-top: calc(var(--tabs-height, 0px) + 4rem);
+  }
+
+  .print-preview .paper > .p-page:last-child {
+    margin-bottom: 0;
+  }
+
+  .print-preview .paper > .p-page::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -12mm;
+    min-height: calc(var(--p-page-h) + 24mm);
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+  }
+}
+
 /* ---- Paper ---- */
 
 .paper-scroll {
@@ -1415,6 +1752,20 @@
   .paper-scroll {
     overflow: visible;
     padding: 0;
+  }
+
+  /* The preview's scale and the room it takes are for the screen only. */
+  .paper-frame {
+    height: auto !important;
+    overflow: visible;
+  }
+
+  .print-preview .paper {
+    transform: none !important;
+  }
+
+  .print-layout {
+    display: block;
   }
 
   .paper,

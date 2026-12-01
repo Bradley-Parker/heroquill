@@ -78,6 +78,17 @@ export default defineConfig(() => {
           // The WOFF files are the fonts the fillable PDF embeds (a PDF cannot hold WOFF2), so that
           // it can be made offline too.
           globPatterns: ["**/*.{js,css,html,svg,json,woff2,woff}"],
+          // The fonts for Japanese, Chinese and Korean in the fillable PDF (about 2 MB each) are
+          // downloaded only by who adds them, then kept for offline use.
+          globIgnores: ["pdf-fonts/**"],
+          runtimeCaching: [
+            {
+              // A regular expression, not a function: the service worker gets a copy of it as text.
+              urlPattern: /\/app\/pdf-fonts\//,
+              handler: "CacheFirst",
+              options: { cacheName: "pdf-fonts" },
+            },
+          ],
           // A file bigger than this is left out of the precache with only a warning, and the app
           // breaks offline; scripts/check-precache.mjs fails the build when that happens. The main
           // bundle passed the 2 MiB default in 1.41 (the changelog is now loaded apart).

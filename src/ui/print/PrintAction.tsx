@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import { language } from "../../app/language";
+import type { PdfScript, PrintOutput } from "../../app/printSettings";
 import { printSettings } from "../../app/printSettings";
 import { ui } from "../../i18n/ui";
 import { printedCharacter } from "./printSource";
@@ -16,14 +17,27 @@ function fileName(name: string): string {
 }
 
 /**
- * Makes the PDF with fields from the pages on screen and hands it over as a file. The writer and
- * its fonts are loaded only when the button is pressed.
+ * The one button of the print screen: the browser's print window, or the PDF with fields made from
+ * the pages on screen and handed over as a file (the writer and its fonts are loaded only then).
  */
-export function PdfButton({ disabled }: { disabled: boolean }) {
+export function PrintAction({
+  output,
+  scripts,
+  disabled,
+  detail,
+}: {
+  output: PrintOutput;
+  /** The languages whose fonts go in the PDF. */
+  scripts: PdfScript[];
+  disabled: boolean;
+  /** What the button will make: the pages, and the fonts to download. */
+  detail: string;
+}) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
-  // Letters of the last PDF that its fonts could not write (Japanese, Arabic...).
+  // Letters of the last PDF that its fonts could not write (Arabic, rare Chinese characters...).
   const [missing, setMissing] = useState<string[]>([]);
-  const make = async () => {
+
+  const makePdf = async () => {
     const paper = document.getElementById("print-paper");
     if (!paper) return;
     setState("busy");
@@ -36,6 +50,7 @@ export function PdfButton({ disabled }: { disabled: boolean }) {
         paper: settings.paper,
         title: name || ui("sheet.unnamed"),
         lang: language.value,
+        scripts,
       });
       const url = URL.createObjectURL(
         new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" }),
@@ -54,21 +69,32 @@ export function PdfButton({ disabled }: { disabled: boolean }) {
       setState("failed");
     }
   };
+
+  const busy = state === "busy";
   return (
-    <>
-      <button type="button" onClick={make} disabled={disabled || state === "busy"}>
-        {state === "busy" ? ui("print.pdfBusy") : ui("print.pdf")}
+    <div class="print-go">
+      <button
+        type="button"
+        class="primary"
+        disabled={disabled || busy}
+        aria-describedby="print-go-detail"
+        onClick={output === "pdf" ? makePdf : () => window.print()}
+      >
+        {busy ? ui("print.pdfBusy") : ui(output === "pdf" ? "print.go.pdf" : "print.go.print")}
       </button>
+      <p class="print-go-detail" id="print-go-detail">
+        {detail}
+      </p>
       {state === "failed" && (
         <p class="print-error" role="alert">
           {ui("print.pdfFailed")}
         </p>
       )}
-      {missing.length > 0 && (
+      {missing.length > 0 && output === "pdf" && (
         <p class="print-error" role="alert">
           {ui("print.pdfMissing", { letters: missing.slice(0, 12).join(" ") })}
         </p>
       )}
-    </>
+    </div>
   );
 }

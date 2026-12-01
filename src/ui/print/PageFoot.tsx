@@ -1,5 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { ui } from "../../i18n/ui";
+import { usePagePart } from "./pagePart";
 import { printedCharacter } from "./printSource";
 
 /** The line at the foot of every page: whose rules these are, and what made the sheet. */
@@ -24,8 +25,9 @@ export function Sheet({
   class?: string;
   children: ComponentChildren;
 }) {
+  const part = usePagePart();
   return (
-    <section class={`p-page p-sheet ${className}`.trim()}>
+    <section class={`p-page p-sheet ${className}`.trim()} data-part={part}>
       <div class="p-sheet-body">{children}</div>
       <PageFoot />
     </section>

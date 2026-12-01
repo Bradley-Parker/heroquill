@@ -8,6 +8,7 @@ import { backgroundFeature, originFeat } from "../backgroundFeature";
 import { FitBox } from "./FitBox";
 import { PageFoot } from "./PageFoot";
 import { RuledArea } from "./RuledArea";
+import { usePagePart } from "./pagePart";
 import { printedCharacter, shown } from "./printSource";
 
 const FIELDS = ["age", "height", "weight", "eyes", "skin", "hair"] as const;
@@ -74,6 +75,7 @@ function Block({
 
 /** A page of frames to handwrite in, with what the app knows already filled in. */
 export function StoryPage() {
+  const part = usePagePart();
   const c = content.value;
   const ch = printedCharacter.value;
   if (!c) return null;
@@ -95,7 +97,7 @@ export function StoryPage() {
   const backgroundText = [given, story.backstory].filter((part) => part.trim()).join("\n\n");
 
   return (
-    <section class="p-page p-story">
+    <section class="p-page p-story" data-part={part}>
       <div class="p-story-top">
         <div class="p-banner">
           <h1>{shown(ch.name || ui("sheet.unnamed"))}</h1>

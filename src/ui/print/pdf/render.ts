@@ -2,6 +2,7 @@ import {
   type PDFDocument,
   type PDFFont,
   type PDFForm,
+  PDFName,
   type PDFOperator,
   type PDFPage,
   TextAlignment,
@@ -26,6 +27,7 @@ import {
   setFontAndSize,
   showText,
 } from "pdf-lib";
+import type { PdfScript } from "../../../app/printSettings.logic";
 import { type FacePart, type Faces, embedFaces, unwritable } from "./fonts";
 import type { Box, FaceKey, Op, Rgb } from "./ops";
 
@@ -217,6 +219,11 @@ interface FieldPlace {
   form: PDFForm;
   name: () => string;
   faces: Faces;
+  /**
+   * The font a reader writes a changed value in, when the person added a language: the value shows in
+   * the sheet's fonts, and what is typed in that language's font (it has Latin letters too).
+   */
+  edit?: FacePart | undefined;
 }
 
 /**
@@ -289,7 +296,8 @@ function textField(p: Place, op: Extract<Op, { t: "field"; kind: "text" }>, f: F
     backgroundColor: undefined,
     borderColor: undefined,
     borderWidth: 0,
-    font,
+    // The font of the field's default appearance, which a reader uses once the value is changed.
+    font: f.edit?.font ?? font,
   });
   // The size a reader writes a changed value in; a long note in a big frame stays at the size of the text.
   // 0 is "fit to the box" for a reader.
@@ -451,16 +459,17 @@ export interface Paper {
 }
 
 /**
- * Draws the pages on a new PDF: one sheet of paper for each, with its fields. Gives back the
- * characters no font of the PDF has (letters of scripts like Japanese), which are left out.
+ * Draws the pages on a new PDF: one sheet of paper for each, with its fields, and the fonts of the
+ * languages asked for. Gives back the characters no font of the PDF has, which are left out.
  */
 export async function renderPages(
   doc: PDFDocument,
   pages: Op[][],
   paper: Paper,
+  scripts: readonly PdfScript[] = [],
 ): Promise<string[]> {
   const wanted = needs(pages);
-  const faces = await embedFaces(doc, wanted);
+  const { faces, extra } = await embedFaces(doc, wanted, scripts);
   const missing = new Set<string>();
   for (const [face, codePoints] of wanted) {
     const parts = faces.get(face) ?? [];
@@ -472,8 +481,19 @@ export async function renderPages(
   pages.forEach((ops, index) => {
     const page = doc.addPage([paper.width, paper.height]);
     let n = 0;
-    const fields: FieldPlace = { form, faces, name: () => `p${index + 1}-f${++n}` };
+    const fields: FieldPlace = {
+      form,
+      faces,
+      edit: extra[0],
+      name: () => `p${index + 1}-f${++n}`,
+    };
     draw({ page, left: paper.margin, top: paper.margin, height: paper.height }, ops, faces, fields);
   });
+  // The form's own list of fonts: the readers look up there the font of a field the person edits.
+  const fonts = doc.context.obj({});
+  for (const parts of faces.values()) {
+    for (const part of parts) fonts.set(PDFName.of(part.font.name), part.font.ref);
+  }
+  form.acroForm.dict.set(PDFName.of("DR"), doc.context.obj({ Font: fonts }));
   return [...missing];
 }

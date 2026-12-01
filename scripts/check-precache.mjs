@@ -9,6 +9,8 @@ const root = process.argv[2] ?? "dist/app";
 const EXTENSIONS = /\.(js|css|html|svg|json|woff2|woff)$/;
 // The service worker and its runtime load themselves; they are not in the manifest.
 const SELF = /^(sw\.js|workbox-[\w-]+\.js)$/;
+// Left out on purpose (`globIgnores` in vite.config.ts): downloaded when wanted, then cached.
+const ON_DEMAND = /^pdf-fonts\//;
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -22,7 +24,10 @@ const precached = new Set([...sw.matchAll(/url:"([^"]+)"/g)].map((match) => matc
 
 const missing = walk(root)
   .map((path) => relative(root, path).replaceAll("\\", "/"))
-  .filter((path) => EXTENSIONS.test(path) && !SELF.test(path) && !precached.has(path));
+  .filter(
+    (path) =>
+      EXTENSIONS.test(path) && !SELF.test(path) && !ON_DEMAND.test(path) && !precached.has(path),
+  );
 
 if (missing.length > 0) {
   console.error(

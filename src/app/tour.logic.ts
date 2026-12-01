@@ -26,7 +26,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: "sheet", view: "sheet", target: ".sheet-header" },
   { id: "play", view: "play", target: ".play-head, .hp-readout" },
   { id: "rules", view: "rules", target: ".rules-top" },
-  { id: "print", view: "print", target: ".print-toolbar" },
+  { id: "print", view: "print", target: ".print-panel" },
   { id: "menu", target: ".app-menu .popover-button" },
   { id: "packs", view: "packs", target: '[data-tour="aurora"]' },
   {

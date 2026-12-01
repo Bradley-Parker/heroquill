@@ -1,12 +1,15 @@
+import type { ComponentChildren } from "preact";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { language } from "../../app/language";
 import {
   type Paper,
+  type PdfScript,
+  type PrintOutput,
   type PrintSettings,
-  type SpellMode,
   printSettings,
   updatePrintSettings,
 } from "../../app/printSettings";
-import { printsNothing } from "../../app/printSettings.logic";
+import { PDF_SCRIPTS } from "../../app/printSettings.logic";
 import { content, printSheet } from "../../app/store";
 import { guidePath } from "../../content/links";
 import { type UiKey, ui } from "../../i18n/ui";
@@ -16,102 +19,223 @@ import { FeatureText } from "./FeatureText";
 import { FrontMore } from "./FrontMore";
 import { FrontPage } from "./FrontPage";
 import { FrontPage2024 } from "./FrontPage2024";
-import { PdfButton } from "./PdfButton";
+import { PrintAction } from "./PrintAction";
+import { PrintPreview, pagesText, usePrintedPages } from "./PrintPreview";
 import { SpellPages } from "./SpellPages";
 import { StoryPage } from "./StoryPage";
+import { PagePart, type PagePartKey } from "./pagePart";
+import { SCRIPT_MB, scriptsIn } from "./pdf/scripts";
 import { printedCharacter } from "./printSource";
 
 const PAGE_SIZE: Record<Paper, string> = { a4: "A4", letter: "letter" };
+
+/** The name of each language in the language of the app: "Japanese", "giapponese"... */
+const SCRIPT_TAG: Record<PdfScript, string> = {
+  ja: "ja",
+  "zh-hans": "zh-Hans",
+  "zh-hant": "zh-Hant",
+  ko: "ko",
+};
+
+function scriptName(script: PdfScript): string {
+  const name =
+    new Intl.DisplayNames([language.value], { type: "language" }).of(SCRIPT_TAG[script]) ?? script;
+  return name.charAt(0).toLocaleUpperCase(language.value) + name.slice(1);
+}
+
+const megabytes = (mb: number) =>
+  new Intl.NumberFormat(language.value, { maximumFractionDigits: 1 }).format(mb);
 
 type FlagKey = {
   [K in keyof PrintSettings]: PrintSettings[K] extends boolean ? K : never;
 }[keyof PrintSettings];
 
-interface Toggle {
-  key: FlagKey;
+/** A choice of the print screen, with how many pages it adds to what is printed. */
+function Option({
+  flag,
+  label,
+  pages,
+  children,
+}: {
+  flag: FlagKey;
   label: UiKey;
-  /** The option makes no sense for this character. */
-  disabled?: boolean;
-}
-
-function Check({ toggle, settings }: { toggle: Toggle; settings: PrintSettings }) {
+  /** How many pages it adds now; nothing when it is off. */
+  pages?: number | undefined;
+  /** More choices that belong to it, shown when it is on. */
+  children?: ComponentChildren;
+}) {
+  const on = printSettings.value[flag];
   return (
-    <label>
-      <input
-        type="checkbox"
-        checked={settings[toggle.key] && !toggle.disabled}
-        disabled={toggle.disabled}
-        onChange={(e) => updatePrintSettings({ [toggle.key]: e.currentTarget.checked })}
-      />
-      {ui(toggle.label)}
-    </label>
+    <li class="print-option">
+      <label>
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(e) => updatePrintSettings({ [flag]: e.currentTarget.checked })}
+        />
+        <span>{ui(label)}</span>
+        {on && pages !== undefined && pages > 0 && <span class="print-count">{pages}</span>}
+      </label>
+      {on && children}
+    </li>
   );
 }
 
-/** Print preview with its options. The page content is what the browser prints. */
+/** Two or three choices side by side, one of them in force. */
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; text: string }[];
+  onPick: (value: T) => void;
+}) {
+  return (
+    <fieldset class="print-seg">
+      <legend class="sr-only">{label}</legend>
+      {options.map((option) => (
+        <button
+          type="button"
+          key={option.value}
+          class={option.value === value ? "on" : undefined}
+          aria-pressed={option.value === value}
+          onClick={() => onPick(option.value)}
+        >
+          {option.text}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+/** One way to have the pages: a card to pick, with what it does and what belongs to it. */
+function OutputCard({
+  value,
+  title,
+  hint,
+  children,
+}: {
+  value: PrintOutput;
+  title: UiKey;
+  hint: UiKey;
+  children?: ComponentChildren;
+}) {
+  const on = printSettings.value.output === value;
+  return (
+    <div class={`print-output${on ? " on" : ""}`}>
+      <label>
+        <input
+          type="radio"
+          name="print-output"
+          checked={on}
+          onChange={() => updatePrintSettings({ output: value })}
+        />
+        <span class="print-output-text">
+          <b>{ui(title)}</b>
+          <span>{ui(hint)}</span>
+        </span>
+      </label>
+      {on && children}
+    </div>
+  );
+}
+
+/** The fonts the fillable PDF can add: the ones the sheet needs are on and stay on. */
+function ScriptFonts({ needed }: { needed: PdfScript[] }) {
+  const chosen = printSettings.value.pdfScripts;
+  return (
+    <fieldset class="print-fonts">
+      <legend>{ui("print.fonts")}</legend>
+      <ul>
+        {PDF_SCRIPTS.map((script) => {
+          const need = needed.includes(script);
+          return (
+            <li key={script}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={need || chosen.includes(script)}
+                  disabled={need}
+                  onChange={(e) =>
+                    updatePrintSettings({
+                      pdfScripts: e.currentTarget.checked
+                        ? [...chosen, script]
+                        : chosen.filter((each) => each !== script),
+                    })
+                  }
+                />
+                <span>{scriptName(script)}</span>
+                <span class="print-font-size">
+                  {need
+                    ? ui("print.fontNeeded")
+                    : ui("print.fontSize", { mb: megabytes(SCRIPT_MB[script]) })}
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="print-note">{ui("print.fontsHint")}</p>
+    </fieldset>
+  );
+}
+
+/**
+ * The print screen: what to print and how on one side, the pages as they will come out on the other
+ * (one above the other on a phone). The pages are what the browser prints and what the PDF reads.
+ */
 export function PrintView() {
   const settings = printSettings.value;
   const c = content.value;
   const s = printSheet.value;
+  const paper = useRef<HTMLDivElement>(null);
+  const pages = usePrintedPages(paper);
   const isCaster = Boolean(s?.spellcasting);
   const hasSpells = Boolean(c && s && collectSpellRows(c, s).length > 0);
-  const nothing = printsNothing(settings, isCaster);
+  const count = (part: PagePartKey) => pages.filter((page) => page.part === part).length;
 
-  const pageToggles: Toggle[] = [
-    { key: "includeSheet", label: "print.sheet" },
-    { key: "includeStory", label: "print.story" },
-    { key: "includeFeatureText", label: "print.featureText" },
-    ...(settings.blank ? [] : [{ key: "featureCards", label: "print.featureCards" } as Toggle]),
+  // The languages the sheet is written in that need a font of their own in the PDF.
+  const [needed, setNeeded] = useState<PdfScript[]>([]);
+  useLayoutEffect(() => {
+    const found = scriptsIn(paper.current?.textContent ?? "", navigator.languages ?? []);
+    setNeeded((old) => (old.join() === found.join() ? old : found));
+  });
+  const scripts = [
+    ...needed,
+    ...PDF_SCRIPTS.filter((each) => settings.pdfScripts.includes(each) && !needed.includes(each)),
   ];
-  const spellToggles: Toggle[] = [
-    { key: "includeAvailable", label: "print.available", disabled: !isCaster },
-    { key: "spellCards", label: "print.spellCards", disabled: !hasSpells },
-  ];
+  const pdf = settings.output === "pdf";
+  const fontsMb = scripts.reduce((sum, each) => sum + SCRIPT_MB[each], 0);
+  const detail = [
+    pagesText(pages.length),
+    ...(pdf && scripts.length > 0 ? [ui("print.fontsAdded", { mb: megabytes(fontsMb) })] : []),
+  ].join(" · ");
 
   return (
     <div class={`print-root paper-${settings.paper}${settings.lowInk ? " low-ink" : ""}`}>
       {/* Paper size and margins for the real print job; the preview mimics them. */}
       <style>{`@page { size: ${PAGE_SIZE[settings.paper]}; margin: 12mm; }`}</style>
 
-      <div class="card print-toolbar no-print">
-        <div class="print-top">
+      <div class="print-layout">
+        <aside class="card print-panel no-print">
           <h2>{ui("print.title")}</h2>
-          <div class="print-actions">
-            <button type="button" class="primary" onClick={() => window.print()} disabled={nothing}>
-              {ui("print.print")}
-            </button>
-            <PdfButton disabled={nothing} />
-          </div>
-        </div>
-        <p class="print-hint">
-          {ui("print.hint")} {ui("print.pdfHint")}
-        </p>
 
-        <div class="print-groups">
-          <fieldset class="print-group">
-            <legend>{ui("print.group.what")}</legend>
-            <div class="checks">
-              <label>
-                <input
-                  type="radio"
-                  name="print-what"
-                  checked={!settings.blank}
-                  onChange={() => updatePrintSettings({ blank: false })}
-                />
-                {ui("print.thisCharacter")}
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="print-what"
-                  checked={settings.blank}
-                  onChange={() => updatePrintSettings({ blank: true })}
-                />
-                {ui("print.blankSheet")}
-              </label>
-            </div>
+          <section class="print-section">
+            <h3>{ui("print.group.what")}</h3>
+            <Segmented
+              label={ui("print.group.what")}
+              value={settings.blank ? "blank" : "character"}
+              options={[
+                { value: "character", text: ui("print.thisCharacter") },
+                { value: "blank", text: ui("print.blankSheet") },
+              ]}
+              onPick={(value) => updatePrintSettings({ blank: value === "blank" })}
+            />
             {settings.blank && (
-              <p class="print-group-hint">
+              <p class="print-note">
                 {ui("print.blankHint")}{" "}
                 <a
                   href={guidePath(language.value, "sheet")}
@@ -122,81 +246,140 @@ export function PrintView() {
                 </a>
               </p>
             )}
-          </fieldset>
+          </section>
 
-          <fieldset class="print-group">
-            <legend>{ui("print.group.paper")}</legend>
-            <label class="field">
-              <span>{ui("print.paper")}</span>
-              <select
-                value={settings.paper}
-                onChange={(e) => updatePrintSettings({ paper: e.currentTarget.value as Paper })}
-              >
-                <option value="a4">{ui("print.paperA4")}</option>
-                <option value="letter">{ui("print.paperLetter")}</option>
-              </select>
-            </label>
-            <div class="checks">
-              <Check toggle={{ key: "lowInk", label: "print.lowInk" }} settings={settings} />
-            </div>
-          </fieldset>
-
-          <fieldset class="print-group">
-            <legend>{ui("print.group.pages")}</legend>
-            <div class="checks">
-              {pageToggles.map((t) => (
-                <Check key={t.key} toggle={t} settings={settings} />
-              ))}
-            </div>
-          </fieldset>
-
-          {settings.blank ? (
-            <fieldset class="print-group">
-              <legend>{ui("print.group.spells")}</legend>
-              <div class="checks">
-                <Check
-                  toggle={{ key: "blankSpells", label: "print.blankSpells" }}
-                  settings={settings}
+          <section class="print-section">
+            <h3>{ui("print.group.pages")}</h3>
+            <ul class="print-options">
+              <Option flag="includeSheet" label="print.sheet" pages={count("sheet")} />
+              <Option flag="includeStory" label="print.story" pages={count("story")} />
+              <Option
+                flag="includeFeatureText"
+                label="print.featureText"
+                pages={count("features")}
+              />
+              {!settings.blank && (
+                <Option
+                  flag="featureCards"
+                  label="print.featureCards"
+                  pages={count("featureCards")}
                 />
-              </div>
-            </fieldset>
-          ) : (
-            <fieldset class="print-group">
-              <legend>{ui("print.group.spells")}</legend>
-              <label class="field">
-                <span>{ui("print.spells")}</span>
-                <select
-                  value={settings.spellMode}
-                  onChange={(e) =>
-                    updatePrintSettings({ spellMode: e.currentTarget.value as SpellMode })
-                  }
-                >
-                  <option value="details">{ui("print.spellsDetails")}</option>
-                  <option value="compact">{ui("print.spellsCompact")}</option>
-                  <option value="none">{ui("print.spellsNone")}</option>
-                </select>
-              </label>
-              <div class="checks">
-                {spellToggles.map((t) => (
-                  <Check key={t.key} toggle={t} settings={settings} />
-                ))}
-              </div>
-            </fieldset>
-          )}
-        </div>
-      </div>
+              )}
+            </ul>
+          </section>
 
-      <div class="paper-scroll">
-        <div class="paper" id="print-paper">
-          {nothing && <p class="no-print">{ui("print.nothing")}</p>}
-          {settings.includeSheet &&
-            (printedCharacter.value.ruleset === "srd52" ? <FrontPage2024 /> : <FrontPage />)}
-          {settings.includeSheet && <FrontMore />}
-          {settings.includeStory && <StoryPage />}
-          {settings.includeFeatureText && <FeatureText />}
-          <SpellPages />
-          <Cards />
-        </div>
+          {(settings.blank || isCaster || hasSpells) && (
+            <section class="print-section">
+              <h3>{ui("print.group.spells")}</h3>
+              <ul class="print-options">
+                {settings.blank ? (
+                  <Option flag="blankSpells" label="print.blankSpells" pages={count("spells")} />
+                ) : (
+                  <>
+                    {hasSpells && (
+                      <li class="print-option">
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={settings.spellMode !== "none"}
+                            onChange={(e) =>
+                              updatePrintSettings({
+                                spellMode: e.currentTarget.checked ? "details" : "none",
+                              })
+                            }
+                          />
+                          <span>{ui("print.spellsChosen")}</span>
+                          {settings.spellMode !== "none" && count("spells") > 0 && (
+                            <span class="print-count">{count("spells")}</span>
+                          )}
+                        </label>
+                        {settings.spellMode !== "none" && (
+                          <Segmented
+                            label={ui("print.spellsChosen")}
+                            value={settings.spellMode === "compact" ? "compact" : "details"}
+                            options={[
+                              { value: "details", text: ui("print.spellsStyleDetails") },
+                              { value: "compact", text: ui("print.spellsStyleCompact") },
+                            ]}
+                            onPick={(spellMode) => updatePrintSettings({ spellMode })}
+                          />
+                        )}
+                      </li>
+                    )}
+                    {isCaster && (
+                      <Option
+                        flag="includeAvailable"
+                        label="print.available"
+                        pages={count("available")}
+                      />
+                    )}
+                    {hasSpells && (
+                      <Option
+                        flag="spellCards"
+                        label="print.spellCards"
+                        pages={count("spellCards")}
+                      />
+                    )}
+                  </>
+                )}
+              </ul>
+            </section>
+          )}
+
+          <section class="print-section">
+            <h3>{ui("print.group.paper")}</h3>
+            <Segmented
+              label={ui("print.paper")}
+              value={settings.paper}
+              options={[
+                { value: "a4", text: ui("print.paperA4") },
+                { value: "letter", text: ui("print.paperLetter") },
+              ]}
+              onPick={(paperSize) => updatePrintSettings({ paper: paperSize })}
+            />
+            <ul class="print-options">
+              <Option flag="lowInk" label="print.lowInk" />
+            </ul>
+          </section>
+
+          <section class="print-section">
+            <h3>{ui("print.group.output")}</h3>
+            <div class="print-outputs">
+              <OutputCard value="print" title="print.print" hint="print.hint" />
+              <OutputCard value="pdf" title="print.pdf" hint="print.pdfHint">
+                <ScriptFonts needed={needed} />
+              </OutputCard>
+            </div>
+          </section>
+
+          <PrintAction
+            output={settings.output}
+            scripts={scripts}
+            disabled={pages.length === 0}
+            detail={detail}
+          />
+        </aside>
+
+        <PrintPreview paper={paper} pages={pages}>
+          <div class="paper" id="print-paper" ref={paper}>
+            {pages.length === 0 && <p class="no-print print-nothing">{ui("print.nothing")}</p>}
+            <PagePart.Provider value="sheet">
+              {settings.includeSheet &&
+                (printedCharacter.value.ruleset === "srd52" ? <FrontPage2024 /> : <FrontPage />)}
+              {settings.includeSheet && <FrontMore />}
+            </PagePart.Provider>
+            <PagePart.Provider value="story">
+              {settings.includeStory && <StoryPage />}
+            </PagePart.Provider>
+            <PagePart.Provider value="features">
+              {settings.includeFeatureText && <FeatureText />}
+            </PagePart.Provider>
+            <PagePart.Provider value="spells">
+              <SpellPages />
+            </PagePart.Provider>
+            <Cards />
+          </div>
+        </PrintPreview>
       </div>
     </div>
   );

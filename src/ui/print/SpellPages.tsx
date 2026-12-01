@@ -8,6 +8,7 @@ import { type SpellRow, collectSpellRows } from "../spellRows";
 import { spellFacts } from "../spells/spellFacts";
 import { BlankSpells } from "./BlankPages";
 import { type FlowBlock, FlowPages } from "./FlowPages";
+import { PagePart } from "./pagePart";
 import { blank, printedCharacter, printedSheet } from "./printSource";
 
 const levelTitle = (level: number) =>
@@ -291,19 +292,23 @@ export function SpellPages() {
 
   return (
     <>
-      {showChosen &&
-        (compact ? (
-          <FlowPages
-            class="p-spells"
-            columns={1}
-            head={head}
-            columnHead={compactHead()}
-            blocks={blocks}
-          />
-        ) : (
-          <FlowPages class="p-spells" head={head} blocks={blocks} />
-        ))}
-      {showAvailable && <AvailableList c={c} s={s} />}
+      <PagePart.Provider value="spells">
+        {showChosen &&
+          (compact ? (
+            <FlowPages
+              class="p-spells"
+              columns={1}
+              head={head}
+              columnHead={compactHead()}
+              blocks={blocks}
+            />
+          ) : (
+            <FlowPages class="p-spells" head={head} blocks={blocks} />
+          ))}
+      </PagePart.Provider>
+      <PagePart.Provider value="available">
+        {showAvailable && <AvailableList c={c} s={s} />}
+      </PagePart.Provider>
     </>
   );
 }

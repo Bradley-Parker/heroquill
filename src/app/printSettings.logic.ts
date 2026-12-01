@@ -1,5 +1,10 @@
 export type Paper = "a4" | "letter";
 export type SpellMode = "none" | "details" | "compact";
+/** What the print button makes: the browser's print window, or the PDF with fields. */
+export type PrintOutput = "print" | "pdf";
+/** The languages whose fonts the fillable PDF can add, each a font of its own. */
+export const PDF_SCRIPTS = ["ja", "zh-hans", "zh-hant", "ko"] as const;
+export type PdfScript = (typeof PDF_SCRIPTS)[number];
 
 export interface PrintSettings {
   paper: Paper;
@@ -22,6 +27,12 @@ export interface PrintSettings {
   blank: boolean;
   /** The pages for spells of the blank sheet. */
   blankSpells: boolean;
+  output: PrintOutput;
+  /**
+   * Fonts the person added to the fillable PDF to write in those languages; the ones the sheet
+   * needs are added anyway.
+   */
+  pdfScripts: PdfScript[];
 }
 
 export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
@@ -36,6 +47,8 @@ export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
   featureCards: false,
   blank: false,
   blankSpells: true,
+  output: "print",
+  pdfScripts: [],
 };
 
 // `blank` is left out on purpose: a blank sheet chosen once must not come back the next time the
@@ -66,6 +79,10 @@ export function parsePrintSettings(raw: string | null): PrintSettings {
       saved.spellMode === "none" || saved.spellMode === "compact" || saved.spellMode === "details"
         ? saved.spellMode
         : DEFAULT_PRINT_SETTINGS.spellMode,
+    output: saved.output === "pdf" ? "pdf" : "print",
+    pdfScripts: Array.isArray(saved.pdfScripts)
+      ? PDF_SCRIPTS.filter((script) => (saved.pdfScripts as unknown[]).includes(script))
+      : [],
   };
   for (const flag of FLAGS) {
     const value = saved[flag];

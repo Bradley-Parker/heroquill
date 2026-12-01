@@ -1,7 +1,13 @@
 import { effect, signal } from "@preact/signals";
 import { type PrintSettings, parsePrintSettings } from "./printSettings.logic";
 
-export type { Paper, PrintSettings, SpellMode } from "./printSettings.logic";
+export type {
+  Paper,
+  PdfScript,
+  PrintOutput,
+  PrintSettings,
+  SpellMode,
+} from "./printSettings.logic";
 
 const STORAGE_KEY = "print-settings";
 

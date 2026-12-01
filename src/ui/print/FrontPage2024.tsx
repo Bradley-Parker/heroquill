@@ -15,6 +15,7 @@ import {
   spellListOnFront,
   useFitFront,
 } from "./frontParts";
+import { usePagePart } from "./pagePart";
 import { blank } from "./printSource";
 import { printedSheet } from "./printSource";
 
@@ -26,12 +27,13 @@ import { printedSheet } from "./printSource";
  */
 export function FrontPage2024() {
   const page = useFitFront();
+  const part = usePagePart();
   const s = printedSheet.value;
   if (!s) return null;
   const caster = Boolean(s.spellcasting) || blank.value;
 
   return (
-    <section class="p-page p-front" data-edition="2024" ref={page}>
+    <section class="p-page p-front" data-edition="2024" data-part={part} ref={page}>
       <FrontHead />
 
       <div class="p-cols">
