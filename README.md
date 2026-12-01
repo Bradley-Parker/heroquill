@@ -115,8 +115,11 @@ side; the welcome screen offers both.
 
 - A character sheet, spell sheets and spell cards, for paper or PDF.
 - A **fillable PDF**: the same pages with the numbers, names, boxes to tick and notes as form
-  fields that any PDF reader can change; and a **blank sheet** with every page (spell pages
-  included) to fill by hand or on a computer.
+  fields that any PDF reader can change, in Latin, Greek and Cyrillic letters, and in Japanese,
+  Chinese and Korean with a font added on request; and a **blank sheet** with every page (spell
+  pages included) to fill by hand or on a computer.
+- A preview of the pages beside the options, each saying how many pages it adds (two tabs on a
+  phone).
 - Share a character as a **link, a QR code or a file**; a shared link opens the character on
   another device.
 
