@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.42.1",
+    date: "2026-12-01",
+    notes: [
+      {
+        kind: "fix",
+        en: 'The fillable PDF now writes Cyrillic, Greek and Vietnamese letters too, even when they are mixed with Latin ones in the same field, and you can correct them right in the PDF. If a sheet holds letters the PDF cannot write yet, such as Japanese, a notice under the button lists them and suggests "Print or save as PDF", instead of letting them vanish without a word.',
+        it: 'Il PDF compilabile ora scrive anche le lettere cirilliche, greche e vietnamite, pure quando sono mescolate a quelle latine nello stesso campo, e si possono correggere direttamente nel PDF. Se una scheda contiene lettere che il PDF non sa ancora scrivere, come il giapponese, un avviso sotto il pulsante le elenca e suggerisce "Stampa o salva come PDF", invece di farle sparire senza dire niente.',
+        fr: "Le PDF modifiable écrit maintenant aussi les lettres cyrilliques, grecques et vietnamiennes, même mêlées aux lettres latines dans le même champ, et tu peux les corriger directement dans le PDF. Si une fiche contient des lettres que le PDF ne sait pas encore écrire, comme le japonais, un avis sous le bouton les énumère et propose « Imprimer ou enregistrer en PDF », au lieu de les faire disparaître sans un mot.",
+        de: "Das ausfüllbare PDF schreibt jetzt auch kyrillische, griechische und vietnamesische Buchstaben, selbst wenn sie im selben Feld mit lateinischen gemischt sind, und du kannst sie direkt im PDF korrigieren. Enthält ein Bogen Zeichen, die das PDF noch nicht schreiben kann, etwa Japanisch, listet ein Hinweis unter der Schaltfläche sie auf und schlägt „Drucken oder als PDF speichern“ vor, statt sie wortlos verschwinden zu lassen.",
+        es: "El PDF rellenable ahora escribe también las letras cirílicas, griegas y vietnamitas, incluso mezcladas con las latinas en el mismo campo, y puedes corregirlas directamente en el PDF. Si una hoja contiene letras que el PDF todavía no sabe escribir, como el japonés, un aviso bajo el botón las enumera y sugiere «Imprimir o guardar como PDF», en lugar de hacerlas desaparecer sin decir nada.",
+      },
+    ],
+  },
+  {
     version: "1.42",
     date: "2026-11-30",
     notes: [
