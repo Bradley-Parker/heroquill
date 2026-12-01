@@ -26,7 +26,7 @@ import {
   setFontAndSize,
   showText,
 } from "pdf-lib";
-import { type FacePart, type Faces, embedFaces } from "./fonts";
+import { type FacePart, type Faces, embedFaces, unwritable } from "./fonts";
 import type { Box, FaceKey, Op, Rgb } from "./ops";
 
 /**
@@ -262,7 +262,8 @@ function wordsAppearance(
 function textField(p: Place, op: Extract<Op, { t: "field"; kind: "text" }>, f: FieldPlace) {
   const parts = f.faces.get(op.face);
   if (!parts?.[0]) return;
-  // A field writes its value in one font: the part that has every character of it.
+  // A field writes its value in one font: the first part that has every character of it (the last
+  // part, the whole EB Garamond, has Latin too, so a value that mixes scripts gets it).
   const cps = [...op.value].map((ch) => ch.codePointAt(0) ?? 0);
   const part = parts.find((each) => cps.every((cp) => each.has(cp))) ?? parts[0];
   const font: PDFFont = part.font;
@@ -449,9 +450,24 @@ export interface Paper {
   margin: number;
 }
 
-/** Draws the pages on a new PDF: one sheet of paper for each, with its fields. */
-export async function renderPages(doc: PDFDocument, pages: Op[][], paper: Paper): Promise<void> {
-  const faces = await embedFaces(doc, needs(pages));
+/**
+ * Draws the pages on a new PDF: one sheet of paper for each, with its fields. Gives back the
+ * characters no font of the PDF has (letters of scripts like Japanese), which are left out.
+ */
+export async function renderPages(
+  doc: PDFDocument,
+  pages: Op[][],
+  paper: Paper,
+): Promise<string[]> {
+  const wanted = needs(pages);
+  const faces = await embedFaces(doc, wanted);
+  const missing = new Set<string>();
+  for (const [face, codePoints] of wanted) {
+    const parts = faces.get(face) ?? [];
+    for (const ch of unwritable(String.fromCodePoint(...codePoints), parts)) {
+      if (!SHAPES[ch] && drawable(ch, parts) === ch) missing.add(ch);
+    }
+  }
   const form = doc.getForm();
   pages.forEach((ops, index) => {
     const page = doc.addPage([paper.width, paper.height]);
@@ -459,4 +475,5 @@ export async function renderPages(doc: PDFDocument, pages: Op[][], paper: Paper)
     const fields: FieldPlace = { form, faces, name: () => `p${index + 1}-f${++n}` };
     draw({ page, left: paper.margin, top: paper.margin, height: paper.height }, ops, faces, fields);
   });
+  return [...missing];
 }

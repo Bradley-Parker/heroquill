@@ -3048,5 +3048,6 @@
   "house.modernExhaustion.body": "Los personajes 2014 usan el cansancio de las reglas 2024: cada nivel resta 2 a cada prueba con d20 y 1,5 metros a la velocidad. Los personajes 2024 ya lo tienen.",
   "house.modernExhaustion.book": "Seis niveles, cada uno con su efecto: desventaja en las pruebas, velocidad reducida a la mitad, etcétera.",
   "house.modernExhaustion.with": "Nivel 2: −4 a cada prueba con d20 y 3 metros menos de velocidad.",
-  "equip.discard": "Desechar"
+  "equip.discard": "Desechar",
+  "print.pdfMissing": "El PDF se ha descargado, pero sus fuentes no pueden escribir algunas letras de la hoja ({letters}), así que faltan. Para ellas, usa «Imprimir o guardar como PDF»."
 }

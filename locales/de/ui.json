@@ -3048,5 +3048,6 @@
   "house.modernExhaustion.body": "Die 2014er-Charaktere nutzen die Erschöpfung der 2024-Regeln: Jede Stufe zieht 2 von jeder W20-Prüfung und 1,5 m von der Bewegungsrate ab. Die 2024er-Charaktere haben sie schon.",
   "house.modernExhaustion.book": "Sechs Stufen, jede mit eigener Wirkung: Nachteil bei Würfen, halbierte Bewegungsrate und so weiter.",
   "house.modernExhaustion.with": "Stufe 2: −4 auf jede W20-Prüfung und 3 m weniger Bewegungsrate.",
-  "equip.discard": "Entfernen"
+  "equip.discard": "Entfernen",
+  "print.pdfMissing": "Das PDF wurde heruntergeladen, aber seine Schriften können einige Zeichen des Bogens nicht darstellen ({letters}); sie fehlen daher. Verwende dafür „Drucken oder als PDF speichern“."
 }

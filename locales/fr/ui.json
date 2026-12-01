@@ -3048,5 +3048,6 @@
   "house.modernExhaustion.body": "Les personnages 2014 utilisent l'épuisement des règles 2024 : chaque niveau retire 2 à chaque test d20 et 1,5 m à la vitesse. Les personnages 2024 l'ont déjà.",
   "house.modernExhaustion.book": "Six niveaux, chacun avec son effet : désavantage aux tests, vitesse réduite de moitié, et ainsi de suite.",
   "house.modernExhaustion.with": "Niveau 2 : −4 à chaque test d20 et 3 m de vitesse en moins.",
-  "equip.discard": "Jeter"
+  "equip.discard": "Jeter",
+  "print.pdfMissing": "Le PDF a été téléchargé, mais ses polices ne peuvent pas écrire certaines lettres de la fiche ({letters}), qui sont donc absentes. Pour celles-ci, utilisez « Imprimer ou enregistrer en PDF »."
 }

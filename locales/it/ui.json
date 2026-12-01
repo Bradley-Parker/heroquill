@@ -3048,5 +3048,6 @@
   "house.modernExhaustion.body": "I personaggi 2014 usano l'indebolimento delle regole 2024: ogni livello toglie 2 a ogni prova con il d20 e 1,5 metri alla velocità. I personaggi 2024 ce l'hanno già.",
   "house.modernExhaustion.book": "Sei livelli, ciascuno con il suo effetto: svantaggio alle prove, velocità dimezzata e così via.",
   "house.modernExhaustion.with": "Livello 2: −4 a ogni prova con il d20 e 3 metri di velocità in meno.",
-  "equip.discard": "Rimuovi"
+  "equip.discard": "Rimuovi",
+  "print.pdfMissing": "Il PDF è stato scaricato, ma i suoi font non hanno alcune lettere della scheda ({letters}), che quindi mancano. Per quelle usa \"Stampa o salva come PDF\"."
 }

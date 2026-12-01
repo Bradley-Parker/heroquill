@@ -21,15 +21,18 @@ function fileName(name: string): string {
  */
 export function PdfButton({ disabled }: { disabled: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  // Letters of the last PDF that its fonts could not write (Japanese, Arabic...).
+  const [missing, setMissing] = useState<string[]>([]);
   const make = async () => {
     const paper = document.getElementById("print-paper");
     if (!paper) return;
     setState("busy");
+    setMissing([]);
     try {
       const { writePdf } = await import("./pdf/writePdf");
       const settings = printSettings.value;
       const name = settings.blank ? ui("print.blankSheet") : printedCharacter.value.name;
-      const bytes = await writePdf(paper, {
+      const { bytes, missing } = await writePdf(paper, {
         paper: settings.paper,
         title: name || ui("sheet.unnamed"),
         lang: language.value,
@@ -44,6 +47,7 @@ export function PdfButton({ disabled }: { disabled: boolean }) {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setMissing(missing);
       setState("idle");
     } catch (error) {
       console.error("Making the PDF failed", error);
@@ -58,6 +62,11 @@ export function PdfButton({ disabled }: { disabled: boolean }) {
       {state === "failed" && (
         <p class="print-error" role="alert">
           {ui("print.pdfFailed")}
+        </p>
+      )}
+      {missing.length > 0 && (
+        <p class="print-error" role="alert">
+          {ui("print.pdfMissing", { letters: missing.slice(0, 12).join(" ") })}
         </p>
       )}
     </>
