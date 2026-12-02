@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.43.4",
+    date: "2026-12-02",
+    notes: [
+      {
+        kind: "improvement",
+        en: 'The front page of the printed sheet now has a "Spell list" box under Spellcasting, for characters with spells: when there is room, you see the names of the character\'s cantrips and spells right there, without turning the page, and when the sheet is too full the box stays with the same title and lines to write the spells on by hand, so it no longer looks like a space left empty by mistake.',
+        it: 'La prima pagina della scheda stampata ora ha un riquadro "Elenco degli incantesimi" sotto il lancio di incantesimi, per i personaggi che hanno incantesimi: se c\'è spazio, ci trovi subito i nomi dei trucchetti e degli incantesimi del personaggio, senza girare pagina, e se la scheda è troppo piena resta un riquadro con lo stesso titolo e le righe su cui scrivere a mano, così non sembra più uno spazio lasciato vuoto per errore.',
+        fr: "La première page de la fiche imprimée a maintenant un encadré « Liste de sorts » sous l'Incantation, pour les personnages qui ont des sorts : quand il y a de la place, tu y vois tout de suite les noms des sorts mineurs et des sorts du personnage, sans tourner la page, et quand la fiche est trop pleine l'encadré garde le même titre avec des lignes pour écrire les sorts à la main, si bien qu'il ne ressemble plus à un espace laissé vide par erreur.",
+        de: 'Die erste Seite des gedruckten Bogens hat jetzt unter „Zauberwirken" einen Kasten „Zauberliste" für Figuren mit Zaubern: Ist Platz, siehst du dort gleich die Namen der Zaubertricks und Zauber der Figur, ohne umzublättern, und ist der Bogen zu voll, bleibt der Kasten mit demselben Titel und Linien zum Aufschreiben der Zauber von Hand, damit er nicht mehr wie ein versehentlich leer gelassener Platz aussieht.',
+        es: "La primera página de la hoja impresa ahora tiene un recuadro «Lista de conjuros» bajo el Lanzamiento de conjuros, para los personajes con conjuros: cuando hay espacio, ves ahí mismo los nombres de los trucos y conjuros del personaje, sin pasar de página, y cuando la hoja está demasiado llena el recuadro conserva el mismo título con líneas para escribir los conjuros a mano, así ya no parece un espacio dejado en blanco por error.",
+      },
+    ],
+  },
+  {
     version: "1.43.3",
     date: "2026-12-02",
     notes: [
