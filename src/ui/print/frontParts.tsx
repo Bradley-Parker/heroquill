@@ -392,36 +392,56 @@ export function SpellcastingPanel({ grow = false }: { grow?: boolean }) {
 }
 
 /** True when the spells are not printed on pages of their own, so the front has to list them. */
-export const spellListOnFront = () => printSettings.value.spellMode === "none";
+const spellListOnFront = () => printSettings.value.spellMode === "none";
 
-/** The names of the spells, by level, when there are no spell pages. */
-export function FrontSpellList() {
+/** The spells the front can list: none on a blank sheet, none when nothing is chosen yet. */
+function frontSpellRows() {
   const c = content.value;
   const s = printedSheet.value;
-  if (!c || !s || !spellListOnFront() || blank.value) return null;
-  const spellRows = collectSpellRows(c, s);
-  if (spellRows.length === 0) return null;
+  if (!c || !s || blank.value) return [];
+  return collectSpellRows(c, s);
+}
+
+/**
+ * True when the front has a panel of its own for the spells (`FrontSpellList`), so the spellcasting
+ * panel above it does not need to fill the column with lines.
+ */
+export const hasFrontSpellList = () => frontSpellRows().length > 0;
+
+/**
+ * The names of the spells, by level. Without spell pages they are always there. With spell pages
+ * they are there only when the front still fits at its usual size with them (`fitFront` decides,
+ * `data-show`); otherwise the panel is lines to write the spells on, with its own title.
+ */
+export function FrontSpellList() {
+  const c = content.value;
+  const spellRows = frontSpellRows();
+  if (!c || spellRows.length === 0) return null;
+  const always = spellListOnFront();
   const spellLevels = [...new Set(spellRows.map((r) => r.level))];
   return (
-    <section class="p-frame p-panel grow">
+    <section class="p-frame p-panel grow" {...(always ? {} : { "data-optional-spells": "" })}>
       <h3 class="p-h">{ui("sheet.spellList")}</h3>
-      {spellLevels.map((level) => (
-        <div class="p-quick-row" key={level}>
-          <span class="lvl">
-            {level === 0 ? ui("spells.cantrips") : ui("spells.level", { level })}
-          </span>
-          <span class="items">
-            {spellRows
-              .filter((r) => r.level === level)
-              .map((r) => (
-                <span class="item" key={r.id}>
-                  <span class={`p-pip${r.alwaysPrepared ? " on" : ""}`} />
-                  {c.name(r.id)}
-                </span>
-              ))}
-          </span>
-        </div>
-      ))}
+      <div class="p-spell-names">
+        {spellLevels.map((level) => (
+          <div class="p-quick-row" key={level}>
+            <span class="lvl">
+              {level === 0 ? ui("spells.cantrips") : ui("spells.level", { level })}
+            </span>
+            <span class="items">
+              {spellRows
+                .filter((r) => r.level === level)
+                .map((r) => (
+                  <span class="item" key={r.id}>
+                    <span class={`p-pip${r.alwaysPrepared ? " on" : ""}`} />
+                    {c.name(r.id)}
+                  </span>
+                ))}
+            </span>
+          </div>
+        ))}
+      </div>
+      {!always && <RuledArea />}
     </section>
   );
 }

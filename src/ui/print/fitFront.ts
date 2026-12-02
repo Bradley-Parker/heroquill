@@ -50,6 +50,17 @@ export const SPILL_STEPS = 3;
  * Returns what it settled on; the page that follows needs the spill.
  */
 export function fitFront(page: HTMLElement): { density: number; spill: number } {
+  // The spell names on the front, when the spells also have pages, are shown only if the front fits
+  // with them at its usual size: they never make it denser or push a panel away. Otherwise the
+  // panel is lines to write on (`data-show`, see print.css).
+  const optional = page.querySelector<HTMLElement>("[data-optional-spells]");
+  if (optional) {
+    optional.dataset.show = "names";
+    page.dataset.spill = "0";
+    page.dataset.density = "0";
+    if (withSpare(page, SPARE, () => !overflows(page))) return { density: 0, spill: 0 };
+    optional.dataset.show = "lines";
+  }
   for (let spill = 0; spill <= SPILL_STEPS; spill++) {
     page.dataset.spill = String(spill);
     const density = withSpare(page, SPARE, () => {

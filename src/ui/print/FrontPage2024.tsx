@@ -12,7 +12,7 @@ import {
   InspirationBox,
   ProficienciesPanel,
   SpellcastingPanel,
-  spellListOnFront,
+  hasFrontSpellList,
   useFitFront,
 } from "./frontParts";
 import { usePagePart } from "./pagePart";
@@ -46,7 +46,7 @@ export function FrontPage2024() {
           <CombatStats />
           <InspirationBox />
           <AttacksPanel grow={!caster} />
-          <SpellcastingPanel grow={!spellListOnFront()} />
+          <SpellcastingPanel grow={!hasFrontSpellList()} />
           <FrontSpellList />
         </div>
 

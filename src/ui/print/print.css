@@ -1277,6 +1277,20 @@
   border-bottom: 0.25mm solid var(--p-line);
 }
 
+/* The spell names of the front when the spells also have pages: shown only when fitFront found
+   room for them; otherwise lines to write on, under the same title. */
+[data-optional-spells] .p-spell-names {
+  display: none;
+}
+
+[data-optional-spells][data-show="names"] .p-spell-names {
+  display: block;
+}
+
+[data-optional-spells][data-show="names"] .p-ruled-area {
+  display: none;
+}
+
 .p-quick-row {
   display: flex;
   gap: 2mm;

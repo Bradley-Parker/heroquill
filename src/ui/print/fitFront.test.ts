@@ -5,7 +5,7 @@ import { DENSITY_LEVELS, SPILL_STEPS, fitFront } from "./fitFront";
  * A front whose columns spill over until there is room enough: each density level is one step of
  * room and each panel that has gone is `DENSITY_LEVELS + 1` more, so `need` is the room it takes.
  */
-function fakePage(need: number) {
+function fakePage(need: number, panel?: { dataset: Record<string, string> }) {
   const page = { dataset: {} as Record<string, string>, style: { height: "" } };
   const column = {
     get scrollHeight() {
@@ -14,7 +14,10 @@ function fakePage(need: number) {
     },
     clientHeight: 100,
   };
-  return Object.assign(page, { querySelectorAll: () => [column] }) as unknown as HTMLElement;
+  return Object.assign(page, {
+    querySelectorAll: () => [column],
+    querySelector: () => panel ?? null,
+  }) as unknown as HTMLElement;
 }
 
 describe("fitting the front page on one page", () => {
@@ -32,6 +35,17 @@ describe("fitting the front page on one page", () => {
   it("sends a panel to the next page when the densest is not enough", () => {
     expect(fitFront(fakePage(DENSITY_LEVELS + 1))).toEqual({ density: 0, spill: 1 });
     expect(fitFront(fakePage(2 * (DENSITY_LEVELS + 1) + 2))).toEqual({ density: 2, spill: 2 });
+  });
+
+  it("shows the spell names of the front only when they fit at the usual size", () => {
+    const fits = { dataset: {} as Record<string, string> };
+    expect(fitFront(fakePage(0, fits))).toEqual({ density: 0, spill: 0 });
+    expect(fits.dataset.show).toBe("names");
+
+    // Needing a denser front is not worth the names: lines to write on instead, then the usual fit.
+    const tight = { dataset: {} as Record<string, string> };
+    expect(fitFront(fakePage(2, tight))).toEqual({ density: 2, spill: 0 });
+    expect(tight.dataset.show).toBe("lines");
   });
 
   it("gives up at the densest and the last panel when nothing is enough", () => {
