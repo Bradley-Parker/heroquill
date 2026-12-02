@@ -23,6 +23,28 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.43.3",
+    date: "2026-12-02",
+    notes: [
+      {
+        kind: "fix",
+        en: 'The fillable PDF now keeps Cyrillic, Greek and Vietnamese letters (and Japanese, Chinese and Korean ones, when you add their font on the Print page) in the boxes of several lines too, such as "Background" and "Additional features and traits": before, as soon as the text went to a new line, those letters disappeared and only the Latin letters and the punctuation were left. Now your story and your notes reach the PDF as you wrote them.',
+        it: 'Il PDF compilabile ora conserva le lettere cirilliche, greche e vietnamite (e quelle giapponesi, cinesi e coreane, quando aggiungi il loro font nella pagina Stampa) anche nei riquadri di più righe, come "Background" e "Ulteriori privilegi e tratti": prima, appena il testo andava a capo, quelle lettere sparivano e restavano solo le lettere latine e la punteggiatura. Ora la tua storia e le tue note arrivano nel PDF come le hai scritte.',
+        fr: "Le PDF à remplir garde maintenant les lettres cyrilliques, grecques et vietnamiennes (et les japonaises, chinoises et coréennes, quand tu ajoutes leur police sur la page Imprimer) aussi dans les cadres de plusieurs lignes, comme « Historique » et « Aptitudes et traits supplémentaires » : avant, dès que le texte passait à la ligne, ces lettres disparaissaient et seules les lettres latines et la ponctuation restaient. Maintenant ton histoire et tes notes arrivent dans le PDF comme tu les as écrites.",
+        de: "Das ausfüllbare PDF behält kyrillische, griechische und vietnamesische Buchstaben (und japanische, chinesische und koreanische, wenn du ihre Schrift auf der Seite Drucken hinzufügst) jetzt auch in Feldern mit mehreren Zeilen, etwa „Hintergrund“ und „Weitere Merkmale und Eigenschaften“: Bisher verschwanden diese Buchstaben, sobald der Text in eine neue Zeile ging, und nur die lateinischen Buchstaben und die Satzzeichen blieben übrig. Jetzt kommen deine Geschichte und deine Notizen so ins PDF, wie du sie geschrieben hast.",
+        es: "El PDF rellenable ahora conserva las letras cirílicas, griegas y vietnamitas (y las japonesas, chinas y coreanas, cuando añades su fuente en la página Imprimir) también en los recuadros de varias líneas, como «Trasfondo» y «Rasgos y características adicionales»: antes, en cuanto el texto pasaba a otra línea, esas letras desaparecían y solo quedaban las letras latinas y la puntuación. Ahora tu historia y tus notas llegan al PDF tal como las escribiste.",
+      },
+      {
+        kind: "fix",
+        en: "When you correct or type a field of the fillable PDF in Cyrillic or Greek, the PDF reader can find the font that has those letters, so what you type shows in the field.",
+        it: "Quando correggi o scrivi a mano un campo del PDF compilabile in cirillico o in greco, il lettore PDF può trovare il font che ha quelle lettere, così quello che digiti compare nel campo.",
+        fr: "Quand tu corriges ou écris un champ du PDF à remplir en cyrillique ou en grec, le lecteur PDF peut trouver la police qui a ces lettres : ce que tu tapes s'affiche dans le champ.",
+        de: "Wenn du ein Feld des ausfüllbaren PDFs auf Kyrillisch oder Griechisch korrigierst oder ausfüllst, kann der PDF-Reader die Schrift mit diesen Buchstaben finden, sodass das Getippte im Feld erscheint.",
+        es: "Cuando corriges o escribes un campo del PDF rellenable en cirílico o en griego, el lector de PDF puede encontrar la fuente que tiene esas letras, así que lo que escribes aparece en el campo.",
+      },
+    ],
+  },
+  {
     version: "1.43.2",
     date: "2026-12-01",
     notes: [
