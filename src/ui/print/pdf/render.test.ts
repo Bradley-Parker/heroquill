@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { PDFDict, PDFDocument, PDFName, PDFTextField } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, PDFTextField } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Op, TextOp } from "./ops";
 import { renderPages } from "./render";
@@ -76,5 +76,50 @@ describe("renderPages", () => {
     expect(missing).toEqual(["山", "田"]);
     const [latin] = doc.getForm().getFields();
     expect(typingFont(doc, latin?.getName() ?? "")).toMatch(/Garamond/);
+  });
+
+  it("writes a value of several lines in the font of its script, not in the Latin one (issue #8)", async () => {
+    const doc = await PDFDocument.create();
+    // A line break is in no font: the field must not fall back to the Latin part for it.
+    // A sign no font has (here a sword) does not take the Cyrillic away either.
+    await renderPages(
+      doc,
+      [[field("Меч Боб"), field("Меч\n\nБоб"), field("Меч 🗡"), field("Aria")]],
+      PAPER,
+    );
+    // The parts of a face share a name: tell them apart by the font object the field shows its value in.
+    const [oneLine, lines, sign, latin] = doc
+      .getForm()
+      .getFields()
+      .map((each) => {
+        const ap = each.acroField.getWidgets()[0]?.getNormalAppearance();
+        const stream = ap instanceof PDFRef ? doc.context.lookup(ap, PDFStream) : undefined;
+        const fonts = stream?.dict
+          .lookup(PDFName.of("Resources"), PDFDict)
+          .lookup(PDFName.of("Font"), PDFDict);
+        return fonts?.values().map(String).join();
+      });
+    expect(oneLine).toBeDefined();
+    expect(lines).toBe(oneLine);
+    expect(sign).toBe(oneLine);
+    expect(lines).not.toBe(latin);
+  });
+
+  it("lists under a shared name the part of the font that writes the most (issue #8)", async () => {
+    const doc = await PDFDocument.create();
+    // A name in Cyrillic (Cinzel falls back to the whole Garamond), then a Latin word in Garamond
+    // semibold: both are "EBGaramond-SemiBold", and a reader typing in the name must find the whole one.
+    const name = { ...field("Олег"), face: "display-700" } as Op;
+    await renderPages(doc, [[name, { ...word("Sword", 0), face: "text-600" }]], PAPER);
+    const [nameField] = doc.getForm().getFields();
+    const ap = nameField?.acroField.getWidgets()[0]?.getNormalAppearance();
+    const stream = ap instanceof PDFRef ? doc.context.lookup(ap, PDFStream) : undefined;
+    const shown = stream?.dict
+      .lookup(PDFName.of("Resources"), PDFDict)
+      .lookup(PDFName.of("Font"), PDFDict);
+    const typed = typingFont(doc, nameField?.getName() ?? "") ?? "";
+    const dr = doc.getForm().acroForm.dict.lookup(PDFName.of("DR"), PDFDict);
+    const listed = dr.lookup(PDFName.of("Font"), PDFDict).get(PDFName.of(typed));
+    expect(String(listed)).toBe(String(shown?.get(PDFName.of(typed))));
   });
 });

@@ -270,9 +270,14 @@ function textField(p: Place, op: Extract<Op, { t: "field"; kind: "text" }>, f: F
   const parts = f.faces.get(op.face);
   if (!parts?.[0]) return;
   // A field writes its value in one font: the first part that has every character of it (the last
-  // part, the whole EB Garamond, has Latin too, so a value that mixes scripts gets it).
-  const cps = [...op.value].map((ch) => ch.codePointAt(0) ?? 0);
-  const part = parts.find((each) => cps.every((cp) => each.has(cp))) ?? parts[0];
+  // part, the whole EB Garamond, has Latin too, so a value that mixes scripts gets it). Line breaks and
+  // other marks no font draws do not count (issue #8: a value of several lines fell back to the Latin
+  // part and lost its Cyrillic); when no part has every letter, the one that has the most.
+  const cps = [...op.value]
+    .filter((ch) => !/[\p{C}\p{Z}]/u.test(ch))
+    .map((ch) => ch.codePointAt(0) ?? 0);
+  const count = (each: FacePart) => cps.filter((cp) => each.has(cp)).length;
+  const part = parts.reduce((best, each) => (count(each) > count(best) ? each : best), parts[0]);
   const font: PDFFont = part.font;
   const field = f.form.createTextField(f.name());
   if (op.multiline) field.enableMultiline();
@@ -490,9 +495,16 @@ export async function renderPages(
     draw({ page, left: paper.margin, top: paper.margin, height: paper.height }, ops, faces, fields);
   });
   // The form's own list of fonts: the readers look up there the font of a field the person edits.
+  // The parts of a face share a name (EB Garamond, Latin or whole): the later part, which writes more,
+  // is set last, so that a field typed in Cyrillic finds the whole font under that name.
   const fonts = doc.context.obj({});
-  for (const parts of faces.values()) {
-    for (const part of parts) fonts.set(PDFName.of(part.font.name), part.font.ref);
+  const lists = [...faces.values()];
+  const depth = Math.max(0, ...lists.map((parts) => parts.length));
+  for (let i = 0; i < depth; i++) {
+    for (const parts of lists) {
+      const part = parts[i];
+      if (part) fonts.set(PDFName.of(part.font.name), part.font.ref);
+    }
   }
   form.acroForm.dict.set(PDFName.of("DR"), doc.context.obj({ Font: fonts }));
   return [...missing];
