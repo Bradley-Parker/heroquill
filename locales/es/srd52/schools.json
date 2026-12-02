@@ -7,12 +7,12 @@
   "illusion.name": "Ilusionismo",
   "necromancy.name": "Nigromancia",
   "transmutation.name": "Transmutación",
-  "abjuration.desc": "Previene o revierte efectos dañinos",
+  "abjuration.desc": "Impide o deshace efectos dañinos.",
   "conjuration.desc": "Transporta criaturas u objetos",
   "divination.desc": "Revela información",
   "enchantment.desc": "Influye en las mentes",
-  "evocation.desc": "Canaliza energía para crear efectos a menudo destructivos",
-  "illusion.desc": "Engaña a la mente o a los sentidos",
+  "evocation.desc": "Canaliza la energía para crear efectos a menudo destructivos.",
+  "illusion.desc": "Engaña a la mente o los sentidos.",
   "necromancy.desc": "Manipula la vida y la muerte",
   "transmutation.desc": "Transforma criaturas u objetos"
 }

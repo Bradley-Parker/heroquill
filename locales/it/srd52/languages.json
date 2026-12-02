@@ -17,6 +17,6 @@
   "undercommon.name": "Sottocomune",
   "druidic.name": "Druidico",
   "thieves-cant.name": "Gergo ladresco",
-  "common-sign-language.name": "Linguaggio dei segni comune",
-  "primordial.note": "Il Primordiale comprende i dialetti Acquan, Auran, Ignan e Terran. Le creature che conoscono uno di questi dialetti possono comunicare con quelle che ne conoscono un altro."
+  "common-sign-language.name": "Lingua dei segni comune",
+  "primordial.note": "Il Primordiale include i dialetti Aquan, Auran, Ignan e Terran. Le creature che parlano dialetti diversi di una stessa lingua sono in grado di comunicare tra loro."
 }

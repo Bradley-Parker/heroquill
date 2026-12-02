@@ -11,10 +11,10 @@
   "wis.abbreviation": "WEI",
   "cha.name": "Charisma",
   "cha.abbreviation": "CHA",
-  "cha.desc": "Selbstvertrauen, Haltung und Charme",
+  "cha.desc": "Selbstvertrauen, Selbstsicherheit, Charme",
   "con.desc": "Gesundheit und Ausdauer",
-  "dex.desc": "Gewandtheit, Reflexe und Gleichgewicht",
-  "int.desc": "Logisches Denken und Gedächtnis",
+  "dex.desc": "Beweglichkeit, Reflexe und Gleichgewichtssinn",
+  "int.desc": "Logisches Denken und Erinnerungsvermögen",
   "str.desc": "Körperliche Kraft",
-  "wis.desc": "Wahrnehmung und geistige Stärke"
+  "wis.desc": "Wahrnehmungsvermögen und Geisteskraft"
 }

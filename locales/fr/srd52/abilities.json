@@ -11,10 +11,10 @@
   "wis.abbreviation": "SAG",
   "cha.name": "Charisme",
   "cha.abbreviation": "CHA",
-  "cha.desc": "Assurance, aplomb et charme",
-  "con.desc": "Santé et endurance",
-  "dex.desc": "Agilité, réflexes et équilibre",
-  "int.desc": "Raisonnement et mémoire",
+  "cha.desc": "La confiance en soi, l’aplomb et le charme naturel",
+  "con.desc": "La santé et l’endurance",
+  "dex.desc": "L’agilité, les réflexes et l’équilibre",
+  "int.desc": "Les capacités de raisonnement et la mémoire",
   "str.desc": "Puissance physique",
-  "wis.desc": "Perception et force mentale"
+  "wis.desc": "Le discernement et la fermeté mentale"
 }
