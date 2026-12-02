@@ -34,6 +34,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         de: "Der Gnom der Regeln von 2024 zeigt endlich die Abstammung, die du gewählt hast: Auf Italienisch, Französisch und Spanisch zeigte das Merkmal Gnomische Abstammung immer den Felsengnom, auch wenn du den Waldgnom gewählt hattest. Jetzt hat es seinen eigenen Namen und seinen vollständigen Text mit beiden Optionen, und die zwei Abstammungen werden in diesen Sprachen und auf Deutsch mit den genauen Worten der offiziellen Bücher des SRD 5.2.1 beschrieben.",
         es: "El gnomo de las reglas de 2024 por fin muestra el linaje que elegiste: en italiano, francés y español, el rasgo «Linaje gnomo» mostraba siempre el Gnomo de las rocas, aunque eligieras el Gnomo de los bosques. Ahora tiene su propio nombre y su texto completo, con las dos opciones, y los dos linajes, en estos idiomas y en alemán, se describen con las palabras exactas de los libros oficiales del SRD 5.2.1.",
       },
+      {
+        kind: "fix",
+        en: "Fixed many errors in the Italian, French, Spanish and German translations of the SRD 5.2.1.",
+        it: "Risolti svariati errori nelle traduzioni italiana, francese, spagnola e tedesca dell'SRD 5.2.1.",
+        fr: "Correction de nombreuses erreurs dans les traductions italienne, française, espagnole et allemande du SRD 5.2.1.",
+        de: "Zahlreiche Fehler in der italienischen, französischen, spanischen und deutschen Übersetzung des SRD 5.2.1 behoben.",
+        es: "Corregidos numerosos errores en las traducciones italiana, francesa, española y alemana del SRD 5.2.1.",
+      },
     ],
   },
   {
