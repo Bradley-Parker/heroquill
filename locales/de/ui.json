@@ -3070,5 +3070,6 @@
   "featureValue.dice": "Würfel",
   "featureValue.damage": "Schaden",
   "choice.kind.spellAbility": "Zauberattribut",
-  "sheet.castingSource": "Zauber von"
+  "sheet.castingSource": "Zauber von",
+  "spells.schoolBonus": "{bonus} dieser Zauber sind kostenlos und müssen aus diesen Schulen stammen: {schools}. Zauber anderer Schulen: noch {free}."
 }

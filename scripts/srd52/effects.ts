@@ -299,6 +299,13 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "evoker-empowered-evocation": [
     { type: "spellDamage", plus: "int", school: "evocation", once: true },
   ],
+  // Two Evocation spells of up to level 2 at once, then one more at each new level of slots (levels 5, 7, ... 17).
+  "evoker-evocation-savant": [
+    { type: "spellbookSchool", school: "evocation", count: 2 },
+    ...[5, 7, 9, 11, 13, 15, 17].map(
+      (level): Effect => ({ type: "spellbookSchool", school: "evocation", count: 1, level }),
+    ),
+  ],
 };
 
 /**

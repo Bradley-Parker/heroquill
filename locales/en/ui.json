@@ -3070,5 +3070,6 @@
   "featureValue.dice": "Dice",
   "featureValue.damage": "Damage",
   "choice.kind.spellAbility": "Spellcasting ability",
-  "sheet.castingSource": "Spells of"
+  "sheet.castingSource": "Spells of",
+  "spells.schoolBonus": "{bonus} of these spells are free and must be of these schools: {schools}. Spells of other schools: {free} left."
 }

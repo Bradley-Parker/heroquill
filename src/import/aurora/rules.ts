@@ -660,6 +660,17 @@ function spellLevelOf(ctx: Context, aid: string, id: string): number | undefined
   return typeof known === "number" ? known : undefined;
 }
 
+/**
+ * The school of a select that adds spells of a level the class has slots for to the spellbook, the Savants of the
+ * 2024 wizard schools: `$(spellcasting:slots),Divination,Wizard`.
+ */
+function bookSchoolOf(rule: Rule): string | undefined {
+  if (rule.tag !== "select" || rule.type !== "Spell") return undefined;
+  const m = rule.supports.match(/^\s*\$\(spellcasting:slots\)\s*,\s*([A-Za-z]+)\s*,\s*Wizard\s*$/);
+  const school = m?.[1]?.toLowerCase();
+  return school && SCHOOLS.has(school) ? school : undefined;
+}
+
 /** The level a select of spells asks for: `1,(Divination||Enchantment)` is of the 1st level. */
 function selectLevel(supports: string): number | undefined {
   const level = supports.match(/^\s*(\d+)\s*,/);
@@ -1114,6 +1125,14 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
           from,
         });
       else mapped.unsupported += 1;
+    } else if (bookSchoolOf(rule)) {
+      // Free spells of a school for the spellbook, more at the levels that bring new slots: the class list does it.
+      mapped.effects.push({
+        type: "spellbookSchool",
+        school: bookSchoolOf(rule) as string,
+        count: rule.number,
+        ...(rule.level !== undefined && { level: rule.level }),
+      });
     } else if (rule.type === "Spell") {
       const from =
         spellChoices(ctx, rule.supports, (options.classSlug ?? "").replace(/-/g, " ")) ?? [];
@@ -1230,6 +1249,7 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
       options.skipLevelled &&
       rule.level !== undefined &&
       !levelledSpell &&
+      !bookSchoolOf(rule) &&
       featureValueOf(rule) === undefined
     )
       continue;

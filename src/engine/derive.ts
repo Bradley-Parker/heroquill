@@ -634,6 +634,11 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
               : [],
           ),
           ...(subCasting && cast !== data && subCasting.schools && { schools: subCasting.schools }),
+          bookSchools: sourced.flatMap(({ effect }) =>
+            effect.type === "spellbookSchool" && (effect.level ?? 1) <= cl.level
+              ? [{ school: effect.school, count: effect.count }]
+              : [],
+          ),
           warnings,
         }),
       });

@@ -3070,5 +3070,6 @@
   "featureValue.dice": "Dados",
   "featureValue.damage": "Daño",
   "choice.kind.spellAbility": "Característica de lanzamiento",
-  "sheet.castingSource": "Conjuros de"
+  "sheet.castingSource": "Conjuros de",
+  "spells.schoolBonus": "{bonus} de estos conjuros son gratuitos y deben ser de estas escuelas: {schools}. Conjuros de otras escuelas: quedan {free}."
 }

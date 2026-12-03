@@ -3070,5 +3070,6 @@
   "featureValue.dice": "Dadi",
   "featureValue.damage": "Danni",
   "choice.kind.spellAbility": "Caratteristica da incantatore",
-  "sheet.castingSource": "Incantesimi di"
+  "sheet.castingSource": "Incantesimi di",
+  "spells.schoolBonus": "{bonus} di questi incantesimi sono gratuiti e devono essere di queste scuole: {schools}. Incantesimi di altre scuole: ne restano {free}."
 }

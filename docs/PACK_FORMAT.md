@@ -1490,7 +1490,7 @@ it by hand. Run `npm run docs:pack` to update it.
 
 ### Effects
 
-39 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+40 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
@@ -1577,6 +1577,16 @@ Adds spells to a spell list the character picks from (a warlock patron's expande
 | `spells` | list of entry id | **yes** |  |
 | `classes` | list of entry id | no |  |
 | `fromClasses` | list of entry id | no |  |
+
+#### `spellbookSchool`
+
+Free spells of one school in a spellbook (the Savants of the 2024 wizard schools). The book of a class that keeps one holds `count` more spells, which must be of `school` (a school slug: `evocation`); with `level` they count from that class level on. They come from the class's list, of a level it has slots for, and the spells of other schools stay as many as the book holds without them. A Savant is one effect of 2 and one of 1 at each class level that brings a new level of slots.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `school` | slug of a school | **yes** |  |
+| `count` | number | **yes** |  |
+| `level` | number | no |  |
 
 #### `unarmedStrike`
 

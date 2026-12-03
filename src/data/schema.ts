@@ -207,6 +207,17 @@ export const PlainEffectSchema = v.variant("type", [
     fromClasses: v.optional(v.array(EntryIdSchema)),
   }),
   /**
+   * Spells of one school added to a spellbook for free (the Savants of the 2024 wizard schools): the book of the
+   * class that keeps one holds `count` more spells from class level `level` on (from the start when absent), and
+   * those must be of `school` (a slug: `divination`). They come from the class's list, of a level it has slots for.
+   */
+  v.object({
+    type: v.literal("spellbookSchool"),
+    school: v.string(),
+    count: v.number(),
+    level: v.optional(v.number()),
+  }),
+  /**
    * A natural weapon (claws, a bite, horns): the unarmed strike rolls this die and this kind of
    * damage in place of its 1 and bludgeoning, and is always there, even with a weapon in hand.
    */

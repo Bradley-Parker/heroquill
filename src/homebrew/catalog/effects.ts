@@ -66,6 +66,11 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
   checkBoost: meta("combat", "advanced", "Add dice to a failed check."),
   grantSpell: meta("magic", "guided", "Gives a spell."),
   spellList: meta("magic", "advanced", "Adds spells to the list a class picks from."),
+  spellbookSchool: meta(
+    "magic",
+    "advanced",
+    "Free spells of one school in a spellbook, more at some class levels.",
+  ),
   spellDamage: meta("magic", "advanced", "An ability modifier added to spell damage."),
   spellHealing: meta("magic", "advanced", "Changes the healing of spells."),
   uses: meta("resources", "guided", "Uses between rests, ticked off in play."),
@@ -102,6 +107,7 @@ const SLUGS: Record<string, EntryKind> = {
   "expertise.skill": "skill",
   "modifier.skill": "skill",
   "conditionImmunity.condition": "condition",
+  "spellbookSchool.school": "school",
 };
 
 type Option = Parameters<typeof fieldsOf>[0];

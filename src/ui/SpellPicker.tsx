@@ -53,12 +53,20 @@ export function SpellList({ classId, list, title, pick, filter, c }: ListProps) 
       </p>
       {limit && (
         <p class="muted">
-          {ui("spells.schoolLimit", {
-            schools: limit.schools
-              .map((s) => c.name(`${character.value.ruleset}:school/${s}`))
-              .join(", "),
-            free: Math.max(0, outsideLeft),
-          })}
+          {pick.bonus
+            ? ui("spells.schoolBonus", {
+                bonus: pick.bonus,
+                schools: limit.schools
+                  .map((s) => c.name(`${character.value.ruleset}:school/${s}`))
+                  .join(", "),
+                free: Math.max(0, outsideLeft),
+              })
+            : ui("spells.schoolLimit", {
+                schools: limit.schools
+                  .map((s) => c.name(`${character.value.ruleset}:school/${s}`))
+                  .join(", "),
+                free: Math.max(0, outsideLeft),
+              })}
         </p>
       )}
       {matches.length === 0 && <p class="muted">{ui("spells.noMatches")}</p>}

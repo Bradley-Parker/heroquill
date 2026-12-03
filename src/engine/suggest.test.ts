@@ -93,4 +93,25 @@ describe("what the build screen suggests", () => {
       suggestSpells("srd51:class/wizard", pool, ["srd51:spell/fire-bolt"], 2, level, name),
     ).toEqual(["srd51:spell/mage-hand"]);
   });
+
+  it("adds spells outside a school limit only as far as the limit leaves room", () => {
+    const pool = ["shield", "mage-armor", "sleep", "magic-missile", "burning-hands"].map(
+      (s) => `srd52:spell/${s}`,
+    );
+    const evocation = new Set(["srd52:spell/magic-missile", "srd52:spell/burning-hands"]);
+    const outside = (id: string) => !evocation.has(id);
+    const name = (id: string) => id.split("/").pop() ?? id;
+    // A Savant's book of 4: two of any school, two more of Evocation.
+    expect(suggestSpells("srd52:class/wizard", pool, [], 4, () => 1, name, outside, 2)).toEqual([
+      "srd52:spell/magic-missile",
+      "srd52:spell/shield",
+      "srd52:spell/mage-armor",
+      "srd52:spell/burning-hands",
+    ]);
+    // No room left outside: only Evocation.
+    expect(suggestSpells("srd52:class/wizard", pool, [], 4, () => 1, name, outside, 0)).toEqual([
+      "srd52:spell/magic-missile",
+      "srd52:spell/burning-hands",
+    ]);
+  });
 });

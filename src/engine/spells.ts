@@ -17,6 +17,11 @@ export interface SpellPick {
    * spells of other schools may be at most `free` of the picks.
    */
   restriction?: { schools: string[]; free: number };
+  /**
+   * Only on a spellbook with free spells of some schools (`spellbookSchool`): `allowed` counts them, and the
+   * `restriction` keeps the spells of other schools to the size the book has without them.
+   */
+  bonus?: number;
 }
 
 /** The class levels at which a third caster may learn a spell of any school. */
@@ -58,6 +63,8 @@ interface Input {
   subclass: Entry | undefined;
   /** Schools the spells known are limited to (see `SpellPick.restriction`). */
   schools?: string[];
+  /** Free spells of a school in the spellbook, from the `spellbookSchool` effects in force at this level. */
+  bookSchools?: { school: string; count: number }[];
   warnings: Warning[];
 }
 
@@ -258,7 +265,23 @@ export function deriveSpellLists(input: Input): SpellLists {
     lists.prepared = resolvePick(free(picks?.prepared), count, free(leveled), classId, warnings);
   } else {
     const bookSize = preparation.initial + preparation.perLevel * (level - 1);
-    lists.known = resolvePick(picks?.known ?? [], bookSize, leveled, classId, warnings);
+    // Free spells of a school (a Savant): the book holds more, and the others stay as many as before.
+    const extra = (input.bookSchools ?? []).reduce((sum, b) => sum + Math.max(0, b.count), 0);
+    const bonusSchools = [...new Set((input.bookSchools ?? []).map((b) => b.school))];
+    lists.known = resolvePick(
+      picks?.known ?? [],
+      bookSize + extra,
+      leveled,
+      classId,
+      warnings,
+      extra > 0
+        ? {
+            restriction: { schools: bonusSchools, free: bookSize },
+            schoolOf: (spell) => String(index.get(spell)?.data.school ?? ""),
+          }
+        : undefined,
+    );
+    if (extra > 0) lists.known.bonus = extra;
     const count = preparation.fromTable
       ? (row?.spellsKnown ?? 0)
       : Math.max(1, abilityModifier + level);

@@ -3070,5 +3070,6 @@
   "featureValue.dice": "Dés",
   "featureValue.damage": "Dégâts",
   "choice.kind.spellAbility": "Caractéristique d'incantation",
-  "sheet.castingSource": "Sorts de"
+  "sheet.castingSource": "Sorts de",
+  "spells.schoolBonus": "{bonus} de ces sorts sont gratuits et doivent être de ces écoles : {schools}. Sorts d'autres écoles : {free} restant(s)."
 }

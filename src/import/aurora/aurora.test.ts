@@ -573,6 +573,33 @@ describe("classes and archetypes", () => {
     });
   });
 
+  it("reads a Savant's spells of a school for the spellbook, at each level that brings new slots", () => {
+    const made = parseAurora(
+      [
+        wrap(`
+      <element name="Diviner" type="Archetype" source="Test Book" id="ID_DV">
+        <supports>Arcane Tradition</supports>
+        <description><p>Seers.</p></description>
+        <rules><grant type="Archetype Feature" id="ID_DV_SAVANT" level="3" /></rules>
+      </element>
+      <element name="Level 3: Divination Savant" type="Archetype Feature" source="Test Book" id="ID_DV_SAVANT">
+        <description><p>Two Divination spells, then one at each new level of slots.</p></description>
+        <sheet display="false" />
+        <rules>
+          <select type="Spell" name="Divination Spell" supports="$(spellcasting:slots),Divination,Wizard" number="2" level="3" spellcasting="Wizard" />
+          <select type="Spell" name="Divination Spell" supports="$(spellcasting:slots),Divination,Wizard" level="5" spellcasting="Wizard" />
+          <select type="Spell" name="Divination Spell" supports="$(spellcasting:slots), Cleric" level="5" spellcasting="Wizard" />
+        </rules>
+      </element>`),
+      ],
+      options,
+    );
+    expect(byId(made, "imp1:feature/level-3-divination-savant").effects).toEqual([
+      { type: "spellbookSchool", school: "divination", count: 2, level: 3 },
+      { type: "spellbookSchool", school: "divination", count: 1, level: 5 },
+    ]);
+  });
+
   it("gives the spells a subclass gets at a level, wherever the file holds them", () => {
     const made = parseAurora(
       [

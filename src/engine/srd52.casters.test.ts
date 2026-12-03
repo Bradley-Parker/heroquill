@@ -286,6 +286,52 @@ describe("a 2024 Wizard", () => {
     );
   });
 
+  it("adds two free Evocation spells to the Evoker's book, and one more at each new level of slots", () => {
+    const book = (c: Character) => caster(c)?.lists.known;
+    // The book of a 3rd-level wizard: 6 + 2 per level after the first, 10; the Evoker has 2 more.
+    expect(book(make("wizard", 3))?.allowed).toBe(10);
+    expect(book(make("wizard", 3))?.bonus).toBeUndefined();
+    expect(book(make("wizard", 3, "evoker"))).toMatchObject({
+      allowed: 12,
+      bonus: 2,
+      restriction: { schools: ["evocation"], free: 10 },
+    });
+    expect(book(make("wizard", 4, "evoker"))?.bonus).toBe(2);
+    expect(book(make("wizard", 5, "evoker"))?.bonus).toBe(3);
+    expect(book(make("wizard", 17, "evoker"))?.bonus).toBe(9);
+    expect(book(make("wizard", 20, "evoker"))?.bonus).toBe(9);
+
+    // Ten spells of any school fill the book; then only Evocation spells go in.
+    const other = [
+      "alarm",
+      "charm-person",
+      "color-spray",
+      "comprehend-languages",
+      "detect-magic",
+      "disguise-self",
+      "expeditious-retreat",
+      "false-life",
+      "feather-fall",
+      "find-familiar",
+      "floating-disk",
+    ].map((s) => `srd52:spell/${s}`);
+    const evocation = ["burning-hands", "chromatic-orb", "acid-arrow"].map(
+      (s) => `srd52:spell/${s}`,
+    );
+    const c = make("wizard", 3, "evoker");
+    c.spells["srd52:class/wizard"] = {
+      cantrips: [],
+      known: [...other, ...evocation],
+      prepared: [],
+    };
+    const sheet = sheetOf(c);
+    const chosen = sheet.spellcasters[0]?.lists.known?.chosen ?? [];
+    expect(chosen).toEqual([...other.slice(0, 10), ...evocation.slice(0, 2)]);
+    expect(sheet.warnings.map((w) => w.code)).toEqual(
+      expect.arrayContaining(["spellSchool", "tooManySpells"]),
+    );
+  });
+
   it("has Nature among the skills it picks at the start", () => {
     const wizard = bothIndex.get("srd52:class/wizard");
     const options = (wizard?.effects ?? []).flatMap((e) =>

@@ -132,7 +132,8 @@ export function fillSpellsForMe() {
         if (!pick) continue;
         const limit = pick.restriction;
         const schoolOf = (id: string) => String(c.index.get(id)?.data.school ?? "");
-        const barred = (id: string) => Boolean(limit && !limit.schools.includes(schoolOf(id)));
+        // Spells of other schools fill only the picks the limit leaves them.
+        const outside = (id: string) => Boolean(limit && !limit.schools.includes(schoolOf(id)));
         const ids = suggestSpells(
           caster.classId,
           pick.pool,
@@ -140,7 +141,8 @@ export function fillSpellsForMe() {
           pick.allowed,
           level,
           name,
-          barred,
+          outside,
+          limit ? limit.free - pick.chosen.filter(outside).length : undefined,
         );
         if (ids.length > 0) adds.push({ classId: caster.classId, list, ids });
       }

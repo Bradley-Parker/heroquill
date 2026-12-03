@@ -101,6 +101,13 @@ the list a class picks from (a patron's expanded list); they are offered, not gi
 spell levels the class can cast. Without `classes` it grows the list of every class the character casts
 with; `fromClasses` adds every spell on the list of those classes (Divine Soul's Divine Magic: the cleric list).
 
+`{ "type": "spellbookSchool", "school": "evocation", "count": 2 }` makes the spellbook of a class that keeps one
+hold `count` more spells, which must be of `school` (the slug of a school); with `"level": 5` it counts from that
+class level on. The spells come from the class's list, of a level it has slots for; the spells of other schools
+stay as many as the book holds without them. The 2024 Savants are one effect of 2 and one of 1 at each class level
+that brings a new level of slots (5, 7, ... 17); the Aurora importer reads them from their
+`$(spellcasting:slots),<School>,Wizard` selects.
+
 `{ "type": "spellDamage", "plus": "cha", "spell": "srd51:spell/eldritch-blast" }` adds the
 modifier of an ability to the damage a spell rolls in Play; `spell`, `school` or `damageType` say
 which spells, and `once` adds it to one roll of the spell instead of every roll.
