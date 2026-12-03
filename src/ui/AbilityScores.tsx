@@ -195,11 +195,15 @@ function FeatPicker() {
   const scores = Object.fromEntries(Object.entries(s.abilities).map(([id, a]) => [id, a.score]));
   const state = { level: s.level, held: new Set(s.held), scores };
   // A feat that asks for something the character lacks stays in the list, greyed, with what it asks.
-  // The 2024 feats of other categories are given by a class or a background; the ability score
-  // increase is the build screen's own steps.
+  // The 2024 rules give "the Ability Score Improvement feat or another feat for which you qualify": a general feat
+  // or an origin feat (which asks for nothing). A fighting style and an epic boon are given by a class; the ability
+  // score increase is the build screen's own steps.
   const pickable = (id: string) => {
     const data = ct.index.get(id)?.data;
-    return data?.builtIn !== true && (data?.category === undefined || data.category === "general");
+    return (
+      data?.builtIn !== true &&
+      (data?.category === undefined || data.category === "general" || data.category === "origin")
+    );
   };
   const options = entriesOfKind("feat")
     .filter((o) => !c.feats.includes(o.id) && pickable(o.id))

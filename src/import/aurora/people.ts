@@ -2,7 +2,14 @@ import { CREATURE_SIZES, type Effect } from "../../data/schema";
 import { emit } from "./emit";
 import { naturalWeaponEffects } from "./naturalWeapons";
 import { REPLACED_BY_FLAG } from "./optionalFeatures";
-import { type Context, FEATURE_TYPES, type Source, ofType, sharesTag } from "./registry";
+import {
+  type Context,
+  FEATURE_TYPES,
+  type Source,
+  elementTags,
+  ofType,
+  sharesTag,
+} from "./registry";
 import {
   castingAbilityOf,
   mapRules,
@@ -258,13 +265,35 @@ function prerequisites(el: Element): { ability: string; minimum: number }[] {
   }));
 }
 
+/**
+ * The category of a feat of the 2024 books, from the tag Aurora gives it (`General`, `Origin`, `Fighting Style`,
+ * `Epic Boon`), as the 2024 SRD writes it: the list of an ability score increase offers general and origin feats.
+ * The feats of the 2014 books have no such tag and no category.
+ */
+function featCategory(source: Source): string | undefined {
+  for (const tag of elementTags(source).map((t) => t.toLowerCase())) {
+    if (tag === "general") return "general";
+    if (tag === "origin") return "origin";
+    if (tag === "epic boon") return "epic-boon";
+    // Also the styles one class gives (`PHB24 Blessed Warrior Fighting Style`).
+    if (tag.endsWith("fighting style")) return "fighting-style";
+  }
+  return undefined;
+}
+
 export function importFeat(ctx: Context, source: Source): void {
   const { effects } = baseEffects(ctx, source, "feat");
   const requirements = clean(source.el.querySelector(":scope > requirements")?.textContent);
+  const category = featCategory(source);
   emit(
     ctx,
     source,
     {
+      ...(category && { category }),
+      // The 2024 Ability Score Improvement is the increase the build screen gives at its levels, as the SRD's is: not
+      // a feat to pick from the list, where it would take an increase and give nothing.
+      ...(category === "general" &&
+        source.name === "Ability Score Improvement" && { builtIn: true }),
       prerequisites: prerequisites(source.el),
       requirements,
       // What the feat asks for, with the ids the app holds: the picker checks it.

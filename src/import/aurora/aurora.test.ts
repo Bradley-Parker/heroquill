@@ -2702,3 +2702,65 @@ describe("a background and feats of the 2024 books", () => {
     ]);
   });
 });
+
+describe("the categories of the 2024 feats", () => {
+  const set = wrap(`
+    <element name="Ability Score Improvement" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_ASI">
+      <supports>General</supports>
+      <description><p>Increase one ability score by 2, or two by 1.</p></description>
+      <rules><select type="Ability Score Improvement" name="Increase" supports="Feat Ability Score Increase" number="2" /></rules>
+    </element>
+    <element name="Ability Score Improvement" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_ASI_2">
+      <requirements>ID_T24_FEAT_ASI</requirements>
+      <description><p>Increase one ability score by 2, or two by 1.</p></description>
+      <rules><select type="Ability Score Improvement" name="Increase" supports="Feat Ability Score Increase" number="2" /></rules>
+    </element>
+    <element name="Brawler" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_BRAWLER">
+      <supports>Origin</supports>
+      <description><p>You hit hard.</p></description>
+    </element>
+    <element name="Guarding" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_GUARDING">
+      <supports>Fighting Style</supports>
+      <description><p>You guard.</p></description>
+    </element>
+    <element name="Blessed Guarding" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_BLESSED_GUARDING">
+      <supports>T24 Blessed Warrior Fighting Style</supports>
+      <description><p>You guard with a blessing.</p></description>
+    </element>
+    <element name="Boon of Luck" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_BOON_LUCK">
+      <supports>Epic Boon</supports>
+      <description><p>You are lucky.</p></description>
+    </element>
+    <element name="Old Feat" type="Feat" source="Test Book" id="ID_T14_FEAT_OLD">
+      <description><p>A feat of the old book.</p></description>
+    </element>`);
+  const made = parseAurora([set], options);
+  // The copies the other way round: the one Aurora tags is not the first.
+  const elements = set.match(/<element [\s\S]*?<\/element>/g) ?? [];
+  const swapped = parseAurora(
+    [wrap([elements[1], elements[0], ...elements.slice(2)].join(""))],
+    options,
+  );
+  const dataOf = (name: string) =>
+    made.entries.filter((e) => made.strings[`${e.id}.name`] === name).map((e) => e.data);
+
+  it("reads the category from Aurora's tag", () => {
+    expect(dataOf("Brawler")[0]?.category).toBe("origin");
+    expect(dataOf("Guarding")[0]?.category).toBe("fighting-style");
+    expect(dataOf("Blessed Guarding")[0]?.category).toBe("fighting-style");
+    expect(dataOf("Boon of Luck")[0]?.category).toBe("epic-boon");
+    expect(dataOf("Old Feat")[0]?.category).toBeUndefined();
+  });
+
+  it("makes the Ability Score Improvement one built-in general feat, as the SRD's", () => {
+    const asi = dataOf("Ability Score Improvement");
+    expect(asi).toHaveLength(1);
+    expect(asi[0]).toMatchObject({ category: "general", builtIn: true });
+    const other = swapped.entries.filter(
+      (e) => swapped.strings[`${e.id}.name`] === "Ability Score Improvement",
+    );
+    expect(other.map((e) => e.data)).toEqual([
+      expect.objectContaining({ category: "general", builtIn: true }),
+    ]);
+  });
+});

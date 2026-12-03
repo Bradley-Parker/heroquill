@@ -43,9 +43,13 @@ function signature(entry: Entry, texts: [string, string][] | undefined): string 
     requirements: _raw,
     requires: _words,
     classes: _classes,
+    // A feat that can be taken again is written as copies, and Aurora tags only the first with its category.
+    category: _category,
+    builtIn: _builtIn,
     ...data
   } = entry.data as Record<string, unknown>;
   if (entry.kind !== "spell") Object.assign(data, { classes: _classes });
+  if (entry.kind !== "feat") Object.assign(data, { category: _category, builtIn: _builtIn });
   return JSON.stringify([entry.kind, entry.parent ?? null, entry.effects, data, body]);
 }
 
@@ -163,11 +167,17 @@ export function mergeRepeats(ctx: Context): number {
     }
     if (replace.size === 0) break;
 
-    // A spell kept takes the classes of the copies that go.
+    // A spell kept takes the classes of the copies that go; a feat, the category of the copy that has one.
     const byId = new Map(result.entries.map((e) => [e.id, e]));
     for (const [gone, kept] of replace) {
       const to = byId.get(kept);
       const from = byId.get(gone);
+      if (to?.kind === "feat" && from?.kind === "feat") {
+        if (to.data.category === undefined && from.data.category !== undefined)
+          to.data = { ...to.data, category: from.data.category };
+        if (to.data.builtIn === undefined && from.data.builtIn !== undefined)
+          to.data = { ...to.data, builtIn: from.data.builtIn };
+      }
       if (to?.kind !== "spell" || from?.kind !== "spell") continue;
       const classes = new Set([
         ...((to.data.classes as string[] | undefined) ?? []),
