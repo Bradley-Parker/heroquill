@@ -3069,5 +3069,6 @@
   "featureValue.tempHp": "Temporary Hit Points",
   "featureValue.dice": "Dice",
   "featureValue.damage": "Damage",
-  "choice.kind.spellAbility": "Spellcasting ability"
+  "choice.kind.spellAbility": "Spellcasting ability",
+  "sheet.castingSource": "Spells of"
 }

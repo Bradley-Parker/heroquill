@@ -3069,5 +3069,6 @@
   "featureValue.tempHp": "Punti ferita temporanei",
   "featureValue.dice": "Dadi",
   "featureValue.damage": "Danni",
-  "choice.kind.spellAbility": "Caratteristica da incantatore"
+  "choice.kind.spellAbility": "Caratteristica da incantatore",
+  "sheet.castingSource": "Incantesimi di"
 }

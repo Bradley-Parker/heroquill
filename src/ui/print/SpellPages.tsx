@@ -4,7 +4,7 @@ import { content } from "../../app/store";
 import type { Content } from "../../content/browser";
 import type { DerivedSheet, SpellcastingResult } from "../../engine/derive";
 import { signed, ui } from "../../i18n/ui";
-import { type SpellRow, collectSpellRows } from "../spellRows";
+import { type SpellRow, collectSpellRows, grantedSources } from "../spellRows";
 import { spellFacts } from "../spells/spellFacts";
 import { BlankSpells } from "./BlankPages";
 import { type FlowBlock, FlowPages } from "./FlowPages";
@@ -235,6 +235,7 @@ export function SpellPages() {
   if (!c || !s) return null;
   const rows = collectSpellRows(c, s);
   const caster = s.spellcasting;
+  const granted = grantedSources(s);
   const showChosen = settings.spellMode !== "none" && rows.length > 0;
   const showAvailable = settings.includeAvailable && caster;
   if (!showChosen && !showAvailable) return null;
@@ -243,7 +244,7 @@ export function SpellPages() {
   const head = (
     <>
       <h2 class="p-title">{ui("print.page.spells")}</h2>
-      {caster && (
+      {(caster || granted.length > 0) && (
         <div class="p-casting">
           {s.spellcasters.map((each) => (
             <dl class="p-fields" key={each.classId}>
@@ -267,7 +268,27 @@ export function SpellPages() {
               </div>
             </dl>
           ))}
-          <SlotBoxes slots={s.spellSlots} />
+          {granted.map((g) => (
+            <dl class="p-fields" key={g.source}>
+              <div>
+                <dd>{c.name(g.source)}</dd>
+                <dt>{ui("sheet.castingSource")}</dt>
+              </div>
+              <div>
+                <dd>{c.name(`${ch.ruleset}:ability/${g.ability}`)}</dd>
+                <dt>{ui("sheet.spellAbility")}</dt>
+              </div>
+              <div>
+                <dd>{g.saveDc}</dd>
+                <dt>{ui("sheet.spellSaveDc")}</dt>
+              </div>
+              <div>
+                <dd>{signed(g.attackBonus)}</dd>
+                <dt>{ui("sheet.spellAttack")}</dt>
+              </div>
+            </dl>
+          ))}
+          {caster && <SlotBoxes slots={s.spellSlots} />}
           {s.pactSlots && (
             <p class="p-muted">
               {ui("sheet.pact", { count: s.pactSlots.count, level: s.pactSlots.level })}

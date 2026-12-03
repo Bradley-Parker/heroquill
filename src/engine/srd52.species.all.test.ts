@@ -124,7 +124,7 @@ describe("what the traits do", () => {
     expect(spells(5)).toContain("srd52:spell/misty-step");
   });
 
-  it("a Tiefling legacy gives its resistance and spells, and Thaumaturgy comes with the species", () => {
+  it("a Tiefling legacy gives its resistance and spells, Thaumaturgy (Otherworldly Presence) among them", () => {
     const sheet = sheetOf(
       make("tiefling", 5, { choice: "fiendish-legacy", option: "fiendish-legacy-infernal" }),
     );
@@ -309,6 +309,20 @@ describe("the spellcasting ability of the 2024 lineages and legacies", () => {
       (g) => g.spell === "srd52:spell/prestidigitation",
     );
     expect(casting).toMatchObject({ ability: "cha", saveDc: 12, attackBonus: 4 });
+  });
+
+  it("a tiefling casts Thaumaturgy (Otherworldly Presence) with the ability of its legacy", () => {
+    const c = make("tiefling", 1, {
+      choice: "fiendish-legacy",
+      option: "fiendish-legacy-infernal",
+    });
+    c.abilityBase = { ...c.abilityBase, wis: 16 };
+    expect(sheetOf(c).grantedSpells).toContain("srd52:spell/thaumaturgy");
+    c.selections["srd52:trait/fiendish-legacy-infernal/spellcasting-ability"] = ["wis"];
+    const thaumaturgy = sheetOf(c).grantedCasting.find(
+      (g) => g.spell === "srd52:spell/thaumaturgy",
+    );
+    expect(thaumaturgy).toMatchObject({ ability: "wis", saveDc: 13, attackBonus: 5 });
   });
 
   it("every lineage or legacy that gives spells asks for it", () => {

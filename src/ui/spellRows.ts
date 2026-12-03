@@ -1,5 +1,10 @@
 import type { Content } from "../content/browser";
-import type { DerivedSheet } from "../engine/derive";
+import type { DerivedSheet, GrantedCasting } from "../engine/derive";
+
+/** The feats and traits that give spells with an ability of their own, one each (their spells share its numbers). */
+export function grantedSources(s: DerivedSheet): GrantedCasting[] {
+  return [...new Map(s.grantedCasting.map((g) => [g.source, g])).values()];
+}
 
 export interface SpellRow {
   id: string;

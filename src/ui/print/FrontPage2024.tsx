@@ -30,7 +30,7 @@ export function FrontPage2024() {
   const part = usePagePart();
   const s = printedSheet.value;
   if (!s) return null;
-  const caster = Boolean(s.spellcasting) || blank.value;
+  const caster = Boolean(s.spellcasting) || s.grantedCasting.length > 0 || blank.value;
 
   return (
     <section class="p-page p-front" data-edition="2024" data-part={part} ref={page}>

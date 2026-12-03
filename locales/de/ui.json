@@ -3069,5 +3069,6 @@
   "featureValue.tempHp": "Temporäre Trefferpunkte",
   "featureValue.dice": "Würfel",
   "featureValue.damage": "Schaden",
-  "choice.kind.spellAbility": "Zauberattribut"
+  "choice.kind.spellAbility": "Zauberattribut",
+  "sheet.castingSource": "Zauber von"
 }

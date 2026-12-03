@@ -3069,5 +3069,6 @@
   "featureValue.tempHp": "Puntos de golpe temporales",
   "featureValue.dice": "Dados",
   "featureValue.damage": "Daño",
-  "choice.kind.spellAbility": "Característica de lanzamiento"
+  "choice.kind.spellAbility": "Característica de lanzamiento",
+  "sheet.castingSource": "Conjuros de"
 }

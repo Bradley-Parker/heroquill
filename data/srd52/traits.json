@@ -1027,12 +1027,7 @@
     {
       "id": "srd52:trait/otherworldly-presence",
       "kind": "trait",
-      "effects": [
-        {
-          "type": "grantSpell",
-          "spell": "srd52:spell/thaumaturgy"
-        }
-      ],
+      "effects": [],
       "data": {}
     },
     {
@@ -1059,6 +1054,10 @@
           "spell": "srd52:spell/hold-person",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "grantSpell",
+          "spell": "srd52:spell/thaumaturgy"
         },
         {
           "type": "choice",
@@ -1100,6 +1099,10 @@
           "free": true
         },
         {
+          "type": "grantSpell",
+          "spell": "srd52:spell/thaumaturgy"
+        },
+        {
           "type": "choice",
           "id": "spellcasting-ability",
           "choose": 1,
@@ -1137,6 +1140,10 @@
           "spell": "srd52:spell/darkness",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "grantSpell",
+          "spell": "srd52:spell/thaumaturgy"
         },
         {
           "type": "choice",

@@ -1,14 +1,14 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { printSettings } from "../../app/printSettings";
 import { content } from "../../app/store";
-import { ABILITIES } from "../../data/schema";
+import { ABILITIES, type Ability } from "../../data/schema";
 import type { DamageResult } from "../../engine/equipment";
 import { type UiKey, signed, ui } from "../../i18n/ui";
 import { distance } from "../../i18n/units";
 import { damageName } from "../damageName";
 import { movementLines } from "../movementLines";
 import { extraAmount, extraName } from "../sheet/ExtraDamage";
-import { collectSpellRows } from "../spellRows";
+import { collectSpellRows, grantedSources } from "../spellRows";
 import { RuledArea } from "./RuledArea";
 import { fitFront } from "./fitFront";
 import { frontSpill } from "./frontSpill";
@@ -350,25 +350,48 @@ export function SpellcastingPanel({ grow = false }: { grow?: boolean }) {
   const ch = printedCharacter.value;
   const caster = s?.spellcasting;
   if (blank.value) return <BlankSpellcasting grow={grow} />;
-  if (!c || !s || !caster) return null;
-  const slots = caster.spellSlots.map((n, i) => ({ level: i + 1, n })).filter((x) => x.n > 0);
+  if (!c || !s) return null;
+  // The spells of a feat or a trait cast with an ability of its own (Magic Initiate): one entry for each.
+  const granted = grantedSources(s);
+  if (!caster && granted.length === 0) return null;
+  const slots = (caster?.spellSlots ?? [])
+    .map((n, i) => ({ level: i + 1, n }))
+    .filter((x) => x.n > 0);
+  const boxes = (numbers: { attackBonus: number; saveDc: number; ability: Ability }) => (
+    <div class="p-stat-row">
+      <div class="p-box">
+        <b>{signed(numbers.attackBonus)}</b>
+        <span>{ui("sheet.spellAttack")}</span>
+      </div>
+      <div class="p-box">
+        <b>{numbers.saveDc}</b>
+        <span>{ui("sheet.spellSaveDc")}</span>
+      </div>
+      <div class="p-box">
+        <b>{c.name(`${ch.ruleset}:ability/${numbers.ability}`).slice(0, 3)}</b>
+        <span>{ui("sheet.spellAbility")}</span>
+      </div>
+    </div>
+  );
+  // Without a class that casts, the first feat or trait has the boxes; the others (and all of them beside a
+  // class) are one line each, so the front keeps its size.
+  const [first, ...rest] = caster ? [undefined, ...granted] : granted;
   return (
     <section class={`p-frame p-panel${grow ? " grow" : ""}`}>
       <h3 class="p-h">{ui("sheet.spellcasting")}</h3>
-      <div class="p-stat-row">
-        <div class="p-box">
-          <b>{signed(caster.attackBonus)}</b>
-          <span>{ui("sheet.spellAttack")}</span>
-        </div>
-        <div class="p-box">
-          <b>{caster.saveDc}</b>
-          <span>{ui("sheet.spellSaveDc")}</span>
-        </div>
-        <div class="p-box">
-          <b>{c.name(`${ch.ruleset}:ability/${caster.ability}`).slice(0, 3)}</b>
-          <span>{ui("sheet.spellAbility")}</span>
-        </div>
-      </div>
+      {caster && boxes(caster)}
+      {first && <p class="p-extra">{c.name(first.source)}</p>}
+      {first && boxes(first)}
+      {rest.map(
+        (g) =>
+          g && (
+            <p class="p-extra" key={g.source}>
+              {c.name(g.source)}: {c.name(`${ch.ruleset}:ability/${g.ability}`)} ·{" "}
+              {ui("sheet.spellSaveDc")} {g.saveDc} · {ui("sheet.spellAttack")}{" "}
+              {signed(g.attackBonus)}
+            </p>
+          ),
+      )}
       <div class="p-slots">
         {slots.map((x) => (
           <div class="p-slotrow" key={x.level}>

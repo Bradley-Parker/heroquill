@@ -3,6 +3,7 @@ import type { DerivedSheet, SpellcastingResult } from "../../engine/derive";
 import { OVERRIDE } from "../../engine/overrides";
 import { signed, ui } from "../../i18n/ui";
 import { MagicIcon } from "../play/icons";
+import { grantedSources } from "../spellRows";
 import { Stat } from "./CoreStats";
 import { Panel, Pips } from "./parts";
 
@@ -30,7 +31,7 @@ export function SpellcastingStats({ s }: { s: DerivedSheet }) {
   const ch = character.value;
   if (!c || !castsSpells(s)) return null;
   // One block for each entry that gives spells: its spells share its ability, so its numbers.
-  const granted = [...new Map(s.grantedCasting.map((g) => [g.source, g])).values()];
+  const granted = grantedSources(s);
   // A class is named when there is anything else; a feat or trait always is (the numbers are its own).
   const titled = s.spellcasters.length + granted.length > 1;
   return (

@@ -31,7 +31,7 @@ export function FrontPage() {
   if (!s) return null;
   // With nothing to list, the weapons take the room that is left; a caster's numbers take it when
   // there are no spells to list below them.
-  const caster = Boolean(s.spellcasting) || blank.value;
+  const caster = Boolean(s.spellcasting) || s.grantedCasting.length > 0 || blank.value;
 
   return (
     <section class="p-page p-front" data-edition="2014" data-part={part} ref={page}>

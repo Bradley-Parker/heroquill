@@ -395,6 +395,11 @@ const spellOf = (slug: string, minLevel?: number): Effect => ({
   spell: `srd52:spell/${slug}`,
   ...(minLevel !== undefined && { minLevel, free: true }),
 });
+/**
+ * What every Fiendish Legacy adds: the ability pick, and Thaumaturgy of the tiefling's Otherworldly Presence,
+ * which "uses the same spellcasting ability you use for your Fiendish Legacy trait".
+ */
+const LEGACY_CAST: Effect[] = [spellOf("thaumaturgy"), CAST_WITH];
 const resists = (damage: string): Effect => ({ type: "defense", kind: "resistance", damage });
 const darkvision = (range: number): Effect => ({ type: "sense", sense: "darkvision", range });
 
@@ -410,7 +415,8 @@ export const TRAIT_EFFECTS: Record<string, Effect[]> = {
   "adrenaline-rush": [{ type: "uses", term: { of: "proficiency" }, recharge: "short" }],
   "relentless-endurance": [{ type: "uses", term: 1, recharge: "long" }],
   "large-form": [{ type: "uses", term: 1, recharge: "long", minLevel: 5 }],
-  "otherworldly-presence": [spellOf("thaumaturgy")],
+  // Otherworldly Presence: Thaumaturgy is cast with the ability of the Fiendish Legacy, so each legacy gives it
+  // (see SUBSPECIES_EFFECTS), where that ability is picked.
 };
 
 /** How a trait of a species is used. */
@@ -485,21 +491,21 @@ export const SUBSPECIES_EFFECTS: Record<string, Effect[]> = {
     spellOf("poison-spray"),
     spellOf("ray-of-sickness", 3),
     spellOf("hold-person", 5),
-    CAST_WITH,
+    ...LEGACY_CAST,
   ],
   "fiendish-legacy-chthonic": [
     resists("necrotic"),
     spellOf("chill-touch"),
     spellOf("false-life", 3),
     spellOf("ray-of-enfeeblement", 5),
-    CAST_WITH,
+    ...LEGACY_CAST,
   ],
   "fiendish-legacy-infernal": [
     resists("fire"),
     spellOf("fire-bolt"),
     spellOf("hellish-rebuke", 3),
     spellOf("darkness", 5),
-    CAST_WITH,
+    ...LEGACY_CAST,
   ],
 };
 
