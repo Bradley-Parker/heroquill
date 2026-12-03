@@ -1,29 +1,27 @@
 /**
- * Announces a new version on Discord, from the changelog of `src/content/news.ts`.
+ * Announces a new version on Discord, from the changelog of `src/content/news.ts`. The message is
+ * always in English. The workflow `deploy.yml` runs it after the site is deployed, on a tag `vA.B.C`.
  *
  *   npx tsx scripts/discord-announce.ts v1.44.0          # sends it (needs DISCORD_WEBHOOK_URL)
  *   npx tsx scripts/discord-announce.ts v1.44.0 --dry    # prints the message, sends nothing
  *
- * The language of the notes is `DISCORD_LANG` (default `it`, the language of the server). The
- * workflow `deploy.yml` runs it after the site is deployed, on a tag `vA.B.C`.
+ * `DISCORD_ROLE_ID` (optional) is the role to ping above the message.
  */
 import { fileURLToPath } from "node:url";
-import { CHANGELOG, type ChangelogEntry, type NoteKind, newsPath, pick } from "../src/content/news";
+import { CHANGELOG, type ChangelogEntry, type NoteKind, newsPath } from "../src/content/news";
 
 const SITE = "https://heroquill.app";
 /** Discord: 4096 characters in the description of an embed. */
 const MAX_DESCRIPTION = 4000;
+/** A blue lighter than the navy of the icon (#17233b), which would vanish on Discord's dark theme. */
+const COLOR = 0x2f4f8f;
 
-const HEADINGS: Record<"it" | "en", Record<NoteKind | "other", string>> = {
-  it: { feature: "Funzionalità", improvement: "Miglioramenti", fix: "Correzioni", other: "Novità" },
-  en: { feature: "Features", improvement: "Improvements", fix: "Fixes", other: "Changes" },
+const HEADINGS: Record<NoteKind | "other", string> = {
+  feature: "Features",
+  improvement: "Improvements",
+  fix: "Fixes",
+  other: "Changes",
 };
-const READ_MORE: Record<"it" | "en", string> = {
-  it: "Tutte le novità",
-  en: "Everything that changed",
-};
-const RELEASED: Record<"it" | "en", string> = { it: "Rilasciato il", en: "Released" };
-const IS_OUT: Record<"it" | "en", string> = { it: "è uscito.", en: "is out." };
 const ORDER: (NoteKind | "other")[] = ["feature", "improvement", "fix", "other"];
 
 /** `v1.44.0` or `1.44.0` -> `1.44.0`; null when it is not a version. */
@@ -43,7 +41,6 @@ export interface DiscordEmbed {
   url: string;
   description: string;
   color: number;
-  timestamp?: string;
 }
 
 export interface DiscordMessage {
@@ -61,30 +58,23 @@ export function summary(text: string, max = 230): string {
   return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
 }
 
-export function buildMessage(
-  entry: ChangelogEntry,
-  language = "it",
-  roleId?: string,
-): DiscordMessage {
-  const lang = language === "it" ? "it" : "en";
+export function buildMessage(entry: ChangelogEntry, roleId?: string): DiscordMessage {
   const groups = new Map<NoteKind | "other", string[]>();
   for (const note of entry.notes) {
     const kind = note.kind ?? "other";
     const list = groups.get(kind) ?? [];
-    list.push(summary(pick(note, language)));
+    list.push(summary(note.en));
     groups.set(kind, list);
   }
-  const link = `${SITE}${newsPath(language)}`;
-  const date = new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${entry.date}T12:00:00Z`));
-  const head = `${RELEASED[lang]} ${date}. [${READ_MORE[lang]}](${link})\n\n`;
+  const link = `${SITE}${newsPath("en")}`;
+  const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(`${entry.date}T12:00:00Z`),
+  );
+  const head = `Released ${date}. [See the full notes](${link})\n\n`;
   const sections: string[] = [];
   for (const kind of ORDER) {
     const notes = groups.get(kind);
-    if (notes)
-      sections.push(`**${HEADINGS[lang][kind]}**\n${notes.map((n) => `• ${n}`).join("\n")}`);
+    if (notes) sections.push(`**${HEADINGS[kind]}**\n${notes.map((n) => `• ${n}`).join("\n")}`);
   }
   let body = sections.join("\n\n");
   if (head.length + body.length > MAX_DESCRIPTION) {
@@ -94,14 +84,14 @@ export function buildMessage(
   }
   const ping = roleId ? `<@&${roleId}> ` : "";
   return {
-    content: `${ping}Heroquill v${entry.version} ${IS_OUT[lang]}`,
+    content: `${ping}Heroquill v${entry.version} is out.`,
     allowed_mentions: roleId ? { parse: [], roles: [roleId] } : { parse: [] },
     embeds: [
       {
         title: `Heroquill v${entry.version}`,
         url: link,
         description: head + body,
-        color: 0xd9a21b,
+        color: COLOR,
       },
     ],
   };
@@ -121,11 +111,7 @@ async function main(): Promise<number> {
     console.error(`No entry for ${version} in the CHANGELOG of src/content/news.ts.`);
     return 1;
   }
-  const message = buildMessage(
-    entry,
-    process.env.DISCORD_LANG || "it",
-    process.env.DISCORD_ROLE_ID || undefined,
-  );
+  const message = buildMessage(entry, process.env.DISCORD_ROLE_ID || undefined);
   if (dry) {
     console.log(JSON.stringify(message, null, 2));
     return 0;

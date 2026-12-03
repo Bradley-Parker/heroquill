@@ -26,46 +26,37 @@ describe("discord announcement", () => {
     expect(findEntry("1.44.0", entries)?.version).toBe("1.44");
   });
 
-  it("groups notes by kind and keeps the message within Discord's limit", () => {
+  it("groups notes by kind, in English, within Discord's limit", () => {
     const long = "word ".repeat(300);
     const entry = {
       version: "9.9.9",
       date: "2026-12-10",
       notes: [
-        { kind: "fix" as const, en: long, it: long },
-        { kind: "feature" as const, en: long, it: long },
-        { kind: "feature" as const, en: long, it: long },
-        { kind: "improvement" as const, en: long, it: long },
-        { kind: "improvement" as const, en: long, it: long },
+        { kind: "fix" as const, en: long, it: "non usato" },
+        { kind: "feature" as const, en: long },
+        { kind: "feature" as const, en: long },
+        { kind: "improvement" as const, en: long },
+        { kind: "improvement" as const, en: long },
       ],
     };
-    const embed = buildMessage(entry, "it").embeds[0] as DiscordEmbed;
+    const embed = buildMessage(entry).embeds[0] as DiscordEmbed;
     expect(embed.title).toBe("Heroquill v9.9.9");
     expect(embed.description.length).toBeLessThanOrEqual(4096);
-    expect(embed.description.indexOf("Funzionalità")).toBeLessThan(
-      embed.description.indexOf("Miglioramenti"),
+    expect(embed.description.indexOf("Features")).toBeLessThan(
+      embed.description.indexOf("Improvements"),
     );
-    expect(embed.description).toContain("/it/novita/");
-    expect(embed.description).toContain("Rilasciato il 10 dicembre 2026");
+    expect(embed.description).toContain("https://heroquill.app/changelog/");
+    expect(embed.description).toContain("Released 10 December 2026");
+    expect(embed.description).not.toContain("non usato");
   });
 
   it("keeps the first sentence of a note and pings only the given role", () => {
-    expect(summary("Prima frase. Seconda frase.")).toBe("Prima frase.");
-    expect(summary(`${"parola ".repeat(80)}fine`).length).toBeLessThanOrEqual(231);
+    expect(summary("First one. Second one.")).toBe("First one.");
+    expect(summary(`${"word ".repeat(80)}end`).length).toBeLessThanOrEqual(231);
     const entry = { version: "1.0.0", date: "2026-12-10", notes: [{ en: "Hi." }] };
-    const withRole = buildMessage(entry, "it", "123");
-    expect(withRole.content).toBe("<@&123> Heroquill v1.0.0 è uscito.");
+    const withRole = buildMessage(entry, "123");
+    expect(withRole.content).toBe("<@&123> Heroquill v1.0.0 is out.");
     expect(withRole.allowed_mentions.roles).toEqual(["123"]);
-    expect(buildMessage(entry, "it").content).toBe("Heroquill v1.0.0 è uscito.");
-  });
-
-  it("falls back to English for a language without notes", () => {
-    const entry = {
-      version: "1.0.0",
-      date: "2026-12-10",
-      notes: [{ kind: "fix" as const, en: "Fixed." }],
-    };
-    const embed = buildMessage(entry, "fr").embeds[0] as DiscordEmbed;
-    expect(embed.description).toContain("Fixed.");
+    expect(buildMessage(entry).content).toBe("Heroquill v1.0.0 is out.");
   });
 });
