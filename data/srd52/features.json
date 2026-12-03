@@ -3696,6 +3696,25 @@
           "type": "uses",
           "term": 1,
           "recharge": "long"
+        },
+        {
+          "type": "featureValue",
+          "name": "dc",
+          "term": 8
+        },
+        {
+          "type": "featureValue",
+          "name": "dc",
+          "term": {
+            "mod": "str"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "dc",
+          "term": {
+            "of": "proficiency"
+          }
         }
       ],
       "data": {
@@ -3808,6 +3827,41 @@
         {
           "type": "spends",
           "pool": "channelDivinity"
+        },
+        {
+          "type": "featureValue",
+          "name": "hp",
+          "term": {
+            "classLevel": "cleric"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "hp",
+          "term": {
+            "classLevel": "cleric"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "hp",
+          "term": {
+            "classLevel": "cleric"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "hp",
+          "term": {
+            "classLevel": "cleric"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "hp",
+          "term": {
+            "classLevel": "cleric"
+          }
         }
       ],
       "data": {
@@ -3873,6 +3927,29 @@
         {
           "type": "spends",
           "pool": "wildShape"
+        },
+        {
+          "type": "featureValue",
+          "name": "dice",
+          "term": {
+            "text": "4d6"
+          },
+          "minLevel": 14
+        },
+        {
+          "type": "featureValue",
+          "name": "dice",
+          "term": {
+            "text": "3d6"
+          },
+          "minLevel": 10
+        },
+        {
+          "type": "featureValue",
+          "name": "dice",
+          "term": {
+            "text": "2d6"
+          }
         }
       ],
       "data": {
@@ -4108,6 +4185,20 @@
           "type": "uses",
           "term": 1,
           "recharge": "long"
+        },
+        {
+          "type": "featureValue",
+          "name": "damage",
+          "term": {
+            "mod": "cha"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "damage",
+          "term": {
+            "of": "proficiency"
+          }
         }
       ],
       "data": {
@@ -4311,7 +4402,22 @@
     {
       "id": "srd52:feature/fiend-patron-dark-ones-blessing",
       "kind": "feature",
-      "effects": [],
+      "effects": [
+        {
+          "type": "featureValue",
+          "name": "tempHp",
+          "term": {
+            "mod": "cha"
+          }
+        },
+        {
+          "type": "featureValue",
+          "name": "tempHp",
+          "term": {
+            "classLevel": "warlock"
+          }
+        }
+      ],
       "data": {
         "subclass": "srd52:subclass/fiend-patron",
         "level": 3

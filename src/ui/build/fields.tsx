@@ -25,6 +25,17 @@ export function entriesOfKind(kind: string, parent?: string) {
           e.parent === parent ||
           (kind === "subclass" && subclassOf(e, parent)),
       )
+      // A subclass of a 2024 book that the 2024 SRD has too (Aurora's Evoker beside the SRD's) is the same one with
+      // fewer rules in it: the SRD's is offered alone. One a character already took stays, so its choices are kept.
+      .filter(
+        (e) =>
+          kind !== "subclass" ||
+          parent === undefined ||
+          e.parent === parent ||
+          c.index.get(srdTwinOf(e.id, parent))?.parent !== parent ||
+          !fromBookOf2024(e.id) ||
+          character.value.classes.some((cl) => cl.subclassId === e.id),
+      )
       // A subclass written for the 2014 class and offered on the 2024 one says so; one from a 2024 book (Aurora
       // ties it to the 2014 class too, like every book) does not.
       .map((e) => ({
@@ -45,6 +56,16 @@ export function entriesOfKind(kind: string, parent?: string) {
           : option,
       )
   );
+}
+
+/**
+ * The subclass of the 2024 SRD that an imported one would repeat: the same slug (`imp1:subclass/evoker-2` and
+ * `srd52:subclass/evoker`) on the SRD class it is offered to.
+ */
+function srdTwinOf(id: string, classId: string): string {
+  const ruleset = /^(srd\d+):/.exec(classId)?.[1] ?? "";
+  const slug = (id.split("/")[1] ?? "").replace(/-\d+$/, "");
+  return `${ruleset}:subclass/${slug}`;
 }
 
 /** Whether an imported entry comes from a book of the 2024 rules ("Player’s Handbook (2024)"), as its pack records. */

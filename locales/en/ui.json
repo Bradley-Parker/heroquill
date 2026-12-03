@@ -3063,5 +3063,10 @@
   "print.fontSize": "{mb} MB",
   "print.fontsAdded": "fonts {mb} MB",
   "print.tab.options": "Settings",
-  "print.tab.preview": "Preview"
+  "print.tab.preview": "Preview",
+  "featureValue.dc": "DC",
+  "featureValue.hp": "Hit Points",
+  "featureValue.tempHp": "Temporary Hit Points",
+  "featureValue.dice": "Dice",
+  "featureValue.damage": "Damage"
 }

@@ -16,5 +16,8 @@ export function ui(key: UiKey, params: Record<string, string | number> = {}): st
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`));
 }
 
+/** Whether a text of the interface has this key (for keys built from data). */
+export const isUiKey = (key: string): key is UiKey => Object.hasOwn(en, key);
+
 /** Signed number for modifiers: `+3`, `-1`, `0` shown as `+0`. */
 export const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));

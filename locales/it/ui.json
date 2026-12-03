@@ -3063,5 +3063,10 @@
   "print.fontSize": "{mb} MB",
   "print.fontsAdded": "font {mb} MB",
   "print.tab.options": "Impostazioni",
-  "print.tab.preview": "Anteprima"
+  "print.tab.preview": "Anteprima",
+  "featureValue.dc": "CD",
+  "featureValue.hp": "Punti ferita",
+  "featureValue.tempHp": "Punti ferita temporanei",
+  "featureValue.dice": "Dadi",
+  "featureValue.damage": "Danni"
 }

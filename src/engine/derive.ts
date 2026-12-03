@@ -275,9 +275,15 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
       if (feature) reached.push(sizeChoices(feature, row?.classSpecific));
     }
   }
-  /** The level that counts for what an entry gives: its class's, or the whole character's. */
+  /**
+   * The level that counts for what an entry gives: its class's, or the whole character's. A feature of the 2024 SRD
+   * names only its subclass: the class is the subclass's (Land's Aid grows with the Druid level, not the total).
+   */
   const levelOf = (source: string) => {
-    const owner = index.get(source)?.data.class;
+    const data = index.get(source)?.data;
+    const owner =
+      data?.class ??
+      (typeof data?.subclass === "string" ? index.get(data.subclass)?.parent : undefined);
     return owner
       ? (character.classes.find((cl) => ownedBy(owner, cl.classId))?.level ?? 0)
       : character.classes.reduce((sum, cl) => sum + cl.level, 0);

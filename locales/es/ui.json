@@ -3063,5 +3063,10 @@
   "print.fontSize": "{mb} MB",
   "print.fontsAdded": "fuentes {mb} MB",
   "print.tab.options": "Ajustes",
-  "print.tab.preview": "Vista previa"
+  "print.tab.preview": "Vista previa",
+  "featureValue.dc": "CD",
+  "featureValue.hp": "Puntos de golpe",
+  "featureValue.tempHp": "Puntos de golpe temporales",
+  "featureValue.dice": "Dados",
+  "featureValue.damage": "Daño"
 }

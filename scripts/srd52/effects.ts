@@ -75,7 +75,13 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
     { type: "abilityBonus", ability: "con", value: 4, max: 25 },
   ],
   // Intimidating Presence: once per Long Rest (or by spending a use of Rage, which is for the person to do).
-  "path-of-the-berserker-intimidating-presence": [{ type: "uses", term: 1, recharge: "long" }],
+  // The save DC is 8 plus the Strength modifier and the Proficiency Bonus.
+  "path-of-the-berserker-intimidating-presence": [
+    { type: "uses", term: 1, recharge: "long" },
+    { type: "featureValue", name: "dc", term: 8 },
+    { type: "featureValue", name: "dc", term: { mod: "str" } },
+    { type: "featureValue", name: "dc", term: { of: "proficiency" } },
+  ],
 
   // ---- Monk. The Martial Arts die and the Focus Points come from the class table.
   "monk-unarmored-defense": [{ type: "unarmoredDefense", base: 10, add: ["wis"], shield: false }],
@@ -155,7 +161,12 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   ],
   "oath-of-devotion-sacred-weapon": [{ type: "spends", pool: "channelDivinity" }],
   "oath-of-devotion-aura-of-devotion": [{ type: "conditionImmunity", condition: "charmed" }],
-  "oath-of-devotion-holy-nimbus": [{ type: "uses", term: 1, recharge: "long" }],
+  // Radiant damage to an enemy that starts its turn in the aura: the Charisma modifier plus the Proficiency Bonus.
+  "oath-of-devotion-holy-nimbus": [
+    { type: "uses", term: 1, recharge: "long" },
+    { type: "featureValue", name: "damage", term: { mod: "cha" } },
+    { type: "featureValue", name: "damage", term: { of: "proficiency" } },
+  ],
 
   // ---- Ranger. Favored Enemy: Hunter's Mark always prepared, cast free twice, up to six times.
   "ranger-favored-enemy": [
@@ -214,7 +225,18 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   // ---- Cleric. Channel Divinity comes from the class table (`channel_divinity_charges`).
   "cleric-divine-intervention": [{ type: "uses", term: 1, recharge: "long" }],
   "life-domain-disciple-of-life": [{ type: "spellHealing", plusSlotLevel: 2 }],
-  "life-domain-preserve-life": [{ type: "spends", pool: "channelDivinity" }],
+  // Hit Points to divide: five times the Cleric level (the terms add up, there is no product).
+  "life-domain-preserve-life": [
+    { type: "spends", pool: "channelDivinity" },
+    ...Array.from(
+      { length: 5 },
+      (): Effect => ({
+        type: "featureValue",
+        name: "hp",
+        term: { classLevel: "cleric" },
+      }),
+    ),
+  ],
   "life-domain-blessed-healer": [{ type: "spellHealing", selfPlusSlotLevel: 2 }],
   "life-domain-supreme-healing": [{ type: "spellHealing", maxDice: true }],
 
@@ -222,7 +244,14 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "druid-druidic": [{ type: "grantSpell", spell: "srd52:spell/speak-with-animals" }],
   // Immunity to Poisoned; the Resistance of the land is in the trait of the land picked with Circle Spells.
   "circle-of-the-land-natures-ward": [{ type: "conditionImmunity", condition: "poisoned" }],
-  "circle-of-the-land-lands-aid": [{ type: "spends", pool: "wildShape" }],
+  // The damage and the healing: 2d6, 3d6 at Druid level 10, 4d6 at 14. The first text that applies is shown,
+  // so the highest level comes first.
+  "circle-of-the-land-lands-aid": [
+    { type: "spends", pool: "wildShape" },
+    { type: "featureValue", name: "dice", term: { text: "4d6" }, minLevel: 14 },
+    { type: "featureValue", name: "dice", term: { text: "3d6" }, minLevel: 10 },
+    { type: "featureValue", name: "dice", term: { text: "2d6" } },
+  ],
   "circle-of-the-land-natural-recovery": [{ type: "uses", term: 1, recharge: "long" }],
   "circle-of-the-land-natures-sanctuary": [{ type: "spends", pool: "wildShape" }],
 
@@ -245,6 +274,11 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "warlock-contact-patron": [
     { type: "grantSpell", spell: "srd52:spell/contact-other-plane" },
     { type: "uses", term: 1, recharge: "long" },
+  ],
+  // Temporary Hit Points: the Charisma modifier plus the Warlock level (the book's minimum of 1 is not shown).
+  "fiend-patron-dark-ones-blessing": [
+    { type: "featureValue", name: "tempHp", term: { mod: "cha" } },
+    { type: "featureValue", name: "tempHp", term: { classLevel: "warlock" } },
   ],
   "fiend-patron-dark-ones-own-luck": [
     { type: "uses", term: { mod: "cha" }, recharge: "long", min: 1 },

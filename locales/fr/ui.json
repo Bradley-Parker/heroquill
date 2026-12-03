@@ -3063,5 +3063,10 @@
   "print.fontSize": "{mb} Mo",
   "print.fontsAdded": "polices {mb} Mo",
   "print.tab.options": "Réglages",
-  "print.tab.preview": "Aperçu"
+  "print.tab.preview": "Aperçu",
+  "featureValue.dc": "DD",
+  "featureValue.hp": "Points de vie",
+  "featureValue.tempHp": "Points de vie temporaires",
+  "featureValue.dice": "Dés",
+  "featureValue.damage": "Dégâts"
 }
