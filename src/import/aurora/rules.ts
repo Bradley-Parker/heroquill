@@ -17,7 +17,7 @@ import {
   type RuleKind,
   type Source,
   elementTags,
-  isAsiOption,
+  isAsiOffer,
   ofType,
 } from "./registry";
 import { is2024 } from "./repeats";
@@ -87,6 +87,17 @@ const ABILITY_BY_NAME: Record<string, Ability> = {
 
 export const abilityFromWord = (word: string): Ability | undefined =>
   ABILITY_BY_NAME[word.toLowerCase()] ?? ABILITIES.find((a) => a === word.toLowerCase());
+
+/**
+ * The ability that an element stands for when a feat or trait lets the person pick the one it casts with: an element
+ * named after an ability, its id ending in it, that says so ("Wisdom": "Your spellcasting ability for this feat's
+ * spells is Wisdom", the options of the 2024 Magic Initiate and of the elven lineages).
+ */
+export function castingAbilityOf(source: Source): Ability | undefined {
+  const ability = abilityFromWord(source.name);
+  if (!ability || !source.aid.endsWith(`_${source.name.toUpperCase()}`)) return undefined;
+  return /spellcasting ability/i.test(source.el.textContent ?? "") ? ability : undefined;
+}
 
 /** `selectMatches("Fighting Style, Fighter", option)`: does an option fit what a select offers? */
 export function selectMatches(expression: string, option: Source): boolean {
@@ -570,12 +581,30 @@ function withoutDoubledUses(effects: Effect[], uses: Effect[]): Effect[] {
   return [];
 }
 
+/**
+ * The abilities a select offers when its options only name the ability to cast with (they hold no rules: the spells
+ * are the selecting element's). Undefined for any other select.
+ */
+function castingAbilityChoice(ctx: Context, rule: Rule): Ability[] | undefined {
+  const options = ofType(ctx, rule.type).filter((s) => selectMatches(rule.supports, s));
+  // An option that also gives something (the free cast once a day of Strixhaven Initiate, as its sheet's usage) stays
+  // a trait to pick, as before.
+  const abilities = options.map((s) =>
+    readRules(s.el).length === 0 &&
+    !s.el.querySelector(":scope > sheet[usage], :scope > sheet [usage]")
+      ? castingAbilityOf(s)
+      : undefined,
+  );
+  if (abilities.length === 0 || abilities.some((a) => a === undefined)) return undefined;
+  return [...new Set(abilities as Ability[])];
+}
+
 export interface MappedRules {
   effects: Effect[];
   /** Granted elements, with the class level they come at (undefined: right away). */
   grants: { source: Source; level: number | undefined; requires?: string }[];
   /** Selects that offer elements (features, traits, archetypes), with the options they offer. */
-  offers: { rule: Rule; options: Source[] }[];
+  offers: { rule: Rule; options: Source[]; castWith?: Ability[] | undefined }[];
   speed?: number | undefined;
   size?: string | undefined;
   /** Rules that were read but that the app cannot apply. */
@@ -1037,6 +1066,11 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
       } else if (FEATURE_TYPES.has(rule.type)) {
         const target = ctx.byAid.get(rule.id);
         if (target) mapped.grants.push({ source: target, level: rule.level });
+      } else if (rule.type === "Ability Score Improvement") {
+        // The increases of a 2024 background: a trait that offers the ways of taking them.
+        const target = ctx.byAid.get(rule.id);
+        if (target && isAsiOffer(target)) mapped.grants.push({ source: target, level: rule.level });
+        else mapped.unsupported += 1;
       } else if (rule.type === "Grants") {
         if (options.live) {
           mapped.effects.push({ type: "flag", id: heldName(ctx, rule.id) });
@@ -1111,19 +1145,32 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
       else mapped.unsupported += 1;
     } else if (
       rule.type === "Ability Score Improvement" &&
-      /Custom Ability Score Improvement Option/i.test(rule.supports)
+      (/Custom Ability Score Improvement Option/i.test(rule.supports) ||
+        ofType(ctx, rule.type).some((s) => isAsiOffer(s) && selectMatches(rule.supports, s)))
     ) {
       // "+2 and +1, or +1 three times": two entries to choose from, each with its own picks.
       const list = ofType(ctx, rule.type).filter(
-        (s) => isAsiOption(s) && selectMatches(rule.supports, s),
+        (s) => isAsiOffer(s) && selectMatches(rule.supports, s),
       );
       mapped.offers.push({ rule, options: list });
     } else if (rule.type === "Ability Score Improvement") {
-      const abilities = [...rule.supports.matchAll(/ASI_([A-Z]+)/g)]
+      // The 2014 books name each ability (`ID_PHB_FEAT_ASI_STRENGTH`); the 2024 ones an internal +1 of a feat
+      // (`ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_STRENGTH`), or all six by their tag.
+      const abilities = [
+        ...rule.supports.matchAll(/(?:ASI|ABILITY_SCORE_IMPROVEMENT_FEAT)_([A-Z]+)/g),
+      ]
         .map((m) => abilityFromWord(m[1] ?? ""))
         .filter((a): a is Ability => Boolean(a));
-      // Tasha's customised origins: "one ability score of your choice increases by 2".
-      const custom = rule.supports.match(/Custom Ability Score Increase\s*(\d+)/i);
+      // Tasha's customised origins: "one ability score of your choice increases by 2"; a 2024 feat's "one of your
+      // choice increases by 1". Two of them (the 2024 Ability Score Improvement feat) may also be one ability by 2,
+      // which a choice cannot say: that is left out, as before.
+      const custom =
+        rule.supports.match(/Custom Ability Score Increase\s*(\d+)/i) ??
+        (/^Feat Ability Score Increase$/i.test(rule.supports.trim()) && rule.number === 1
+          ? ["", "1"]
+          : null);
+      // The increases a 2024 background offers say how much in their ids (`..._CONSTITUTION_INCREASE_2`).
+      const named = rule.supports.match(/_INCREASE_(\d+)\b/);
       if (abilities.length > 0 || custom)
         mapped.effects.push({
           type: "choice",
@@ -1131,11 +1178,17 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
           choose: rule.number,
           grants: "abilityBonus",
           from: abilities.length > 0 ? abilities : [...ABILITIES],
-          value: custom ? Number(custom[1]) : 1,
+          value: custom ? Number(custom[1]) : named ? Number(named[1]) : 1,
         });
       else if (/^(?:Ability Score Improvement\s*,\s*Class|Feat)$/i.test(rule.supports.trim())) {
         // The increase of a class at its levels, or a feat in its place: the app offers them itself.
       } else mapped.unsupported += 1;
+    } else if (FEATURE_TYPES.has(rule.type) && castingAbilityChoice(ctx, rule)) {
+      // "Intelligence, Wisdom or Charisma" as elements with nothing but their words: the ability the spells of this
+      // element are cast with, a choice of the element itself, so it goes with them. It stays an offer, in its place
+      // among the others, so the offers after it keep their numbers (and the picks saved with them).
+      const list = ofType(ctx, rule.type).filter((s) => selectMatches(rule.supports, s));
+      mapped.offers.push({ rule, options: list, castWith: castingAbilityChoice(ctx, rule) });
     } else if (rule.type === "Background Feature" && rule.optional) {
       // "Variant Feature", `optional="true"`: the person may leave it empty. The optional features it
       // would list are already in the optional rules of the build screen (`data.backgroundFeature`),

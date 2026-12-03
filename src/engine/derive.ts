@@ -620,6 +620,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
         lists: deriveSpellLists({
           classId: subCasting && cast !== data ? subCasting.list : cl.classId,
           ownerId: cl.classId,
+          ruleset: character.ruleset,
           data: cast,
           level: cl.level,
           abilityModifier: modifier,

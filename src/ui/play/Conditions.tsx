@@ -20,7 +20,7 @@ import {
   setRounds,
   toggleCondition,
 } from "../../engine/play";
-import { inRuleset } from "../../engine/rulesets";
+import { offeredIn } from "../../engine/rulesets";
 import { type UiKey, ui } from "../../i18n/ui";
 import { distance } from "../../i18n/units";
 import { Panel, Paragraphs } from "../sheet/parts";
@@ -144,7 +144,7 @@ export function Conditions() {
   const play = character.value.play;
   if (!c) return null;
   const conditions = [...c.index.values()]
-    .filter((e) => e.kind === "condition" && inRuleset(e.id, character.value.ruleset))
+    .filter((e) => e.kind === "condition" && offeredIn(e, character.value.ruleset))
     .sort((a, b) => c.name(a.id).localeCompare(c.name(b.id)));
   // Exhaustion has its own card, which is there from the first level on; the button of the list gives that level.
   const tired = exhaustionLevel(play) > 0;

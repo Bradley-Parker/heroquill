@@ -262,7 +262,6 @@ async function importAuroraSources(
       packId: id,
       index,
       nameOf: (entryId) => english.name(entryId),
-      keepEditions: keep,
     });
     const name =
       source?.urls && source.urls.length > 1

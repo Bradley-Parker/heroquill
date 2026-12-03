@@ -98,3 +98,41 @@ describe("moving what characters use when a pack is imported again", () => {
     expect(migrateCharacter(createCharacter("srd51"), map)).toBeUndefined();
   });
 });
+
+describe("a pack that once took the 2024 version for the 2014 one", () => {
+  it("leaves the 2014 entry where it is and gives no one the 2024 one", () => {
+    // Before, both Sages became the 2014 entry; now the 2024 one has an entry of its own.
+    const old = pack([["p:background/sage", "Sage", "Old."]], {
+      ID_PHB_BACKGROUND_SAGE: "p:background/sage",
+      ID_WOTC_PHB24_BACKGROUND_SAGE: "p:background/sage",
+    });
+    const next = pack(
+      [
+        ["p:background/sage", "Sage", "Old."],
+        ["p:background/sage-2", "Sage", "New."],
+      ],
+      {
+        ID_PHB_BACKGROUND_SAGE: "p:background/sage",
+        ID_WOTC_PHB24_BACKGROUND_SAGE: "p:background/sage-2",
+      },
+    );
+    expect(migrationMap(old, next).size).toBe(0);
+  });
+
+  it("follows the 2014 element when both moved", () => {
+    const old = pack([["p:feat/actor", "Actor", "Old."]], {
+      ID_WOTC_PHB24_FEAT_ACTOR: "p:feat/actor",
+      ID_PHB_FEAT_ACTOR: "p:feat/actor",
+    });
+    const next = pack(
+      [
+        ["p:feat/actor-2", "Actor", "Old."],
+        ["p:feat/actor-3", "Actor", "New."],
+      ],
+      { ID_PHB_FEAT_ACTOR: "p:feat/actor-2", ID_WOTC_PHB24_FEAT_ACTOR: "p:feat/actor-3" },
+    );
+    expect(Object.fromEntries(migrationMap(old, next))).toEqual({
+      "p:feat/actor": "p:feat/actor-2",
+    });
+  });
+});

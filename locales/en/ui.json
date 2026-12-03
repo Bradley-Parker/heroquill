@@ -632,7 +632,7 @@
   "packs.reportNothing": "Nothing could be imported from those files.",
   "packs.reportDuplicates": "{n} entries the app already has were left out.",
   "packs.reportMerged": "{n} entries that repeated another one (same name, text and effects) were merged into it.",
-  "packs.reportEditions": "{n} 2024 versions were left out because the 2014 one is already there.",
+  "packs.reportEditions": "{n} things are in both a 2014 and a 2024 version: each character is offered the one of its rules.",
   "packs.reportSkipped": "Not supported yet: {list}.",
   "packs.reportRules": "{n} rules cannot be applied automatically; their text is kept, so apply them by hand or with Free edit.",
   "packs.addressLabel": "Address of an Aurora file or index",

@@ -3,7 +3,7 @@ import { dmRuleset, effectFor, encounter, giveEffect } from "../../app/dm";
 import { fold } from "../../app/search";
 import { content } from "../../app/store";
 import { durationRounds } from "../../engine/durations";
-import { inRuleset } from "../../engine/rulesets";
+import { offeredIn } from "../../engine/rulesets";
 import { ui } from "../../i18n/ui";
 import { EffectForm } from "./EffectForm";
 import { Modal } from "./Modal";
@@ -20,7 +20,7 @@ function Spells({ target, done }: { target: string; done: () => void }) {
     () =>
       c
         ? [...c.index.values()]
-            .filter((e) => e.kind === "spell" && inRuleset(e.id, ruleset))
+            .filter((e) => e.kind === "spell" && offeredIn(e, ruleset))
             .map((e) => ({ entry: e, name: c.name(e.id) }))
             .sort((a, b) => a.name.localeCompare(b.name))
         : [],

@@ -129,7 +129,8 @@ side; the welcome screen offers both.
 - The SRD 5.2.1 (the 2024 rules), next to it: classes and subclasses, species, backgrounds, feats, spells,
   equipment (with mounts, vehicles and poisons), magic items, monsters, alignments and the new rules
   (weapon mastery, Divine and Primal Order, Heroic Inspiration, Exhaustion). A character follows the
-  edition chosen when it was made; content from Aurora is 2014 rules and works with both (see
+  edition chosen when it was made; content from Aurora works with both, and where a book has a thing in
+  both a 2014 and a 2024 version each character is offered the one of its edition (see
   [docs/CONTENT_PACKS.md](docs/CONTENT_PACKS.md)).
 - **Content packs** (footer, *Content packs*):
   - the **Homebrew studio**, an editor for spells, weapons, armor, gear, properties, languages, feats, species,

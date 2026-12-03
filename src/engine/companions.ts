@@ -1,6 +1,6 @@
 import type { Entry } from "../data/schema";
 import type { Companion } from "./character";
-import { inRuleset } from "./rulesets";
+import { offeredIn } from "./rulesets";
 import { type Owner, scaledHitPoints } from "./scaling";
 
 /** The forms the spell Find Familiar offers in the SRD, by the slug of the monster. */
@@ -24,7 +24,7 @@ export const SRD_FAMILIARS = [
 
 /** The monsters among the entries (those of the character's edition, and of the packs added), in no particular order. */
 export const monstersOf = (index: ReadonlyMap<string, Entry>, ruleset?: string): Entry[] =>
-  [...index.values()].filter((e) => e.kind === "monster" && (!ruleset || inRuleset(e.id, ruleset)));
+  [...index.values()].filter((e) => e.kind === "monster" && (!ruleset || offeredIn(e, ruleset)));
 
 /** A monster a familiar can be: a form of Find Familiar, or one a book lists as a familiar. */
 export function isFamiliar(entry: Entry): boolean {

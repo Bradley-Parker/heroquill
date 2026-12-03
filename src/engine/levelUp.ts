@@ -4,7 +4,7 @@ import type { Character } from "./character";
 import { type DerivedSheet, type PackIndex, deriveSheet } from "./derive";
 import { type HouseRules, NO_HOUSE_RULES } from "./houseRules";
 import { unmetPrerequisites } from "./multiclass";
-import { inRuleset } from "./rulesets";
+import { offeredIn } from "./rulesets";
 import { subclassLevel } from "./subclass";
 
 export const MAX_LEVEL = 20;
@@ -31,7 +31,7 @@ export interface LevelUpOption {
 export type HpChoice = { type: "average" } | { type: "roll"; value: number };
 
 const classEntries = (index: PackIndex, ruleset: string): Entry[] =>
-  [...index.values()].filter((e) => e.kind === "class" && inRuleset(e.id, ruleset));
+  [...index.values()].filter((e) => e.kind === "class" && offeredIn(e, ruleset));
 
 /** The average of a hit die as the rules give it for levelling up: half the die, plus one. */
 export const averageHp = (hitDie: number) => Math.floor(hitDie / 2) + 1;

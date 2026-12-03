@@ -1,7 +1,17 @@
 import { character, content } from "../../app/store";
 import { userPacks } from "../../app/userPacks";
-import { inRuleset, isBackgroundOf2024, subclassOf } from "../../engine/rulesets";
+import { inRuleset, isBackgroundOf2024, offeredIn, subclassOf } from "../../engine/rulesets";
 import { ui } from "../../i18n/ui";
+
+/** Whether the character already has an entry as its species, subspecies, background, class, subclass or deity. */
+function held(id: string): boolean {
+  const ch = character.value;
+  return (
+    Object.values(ch.choices).includes(id) ||
+    ch.story.deity === id ||
+    ch.classes.some((cl) => cl.classId === id || cl.subclassId === id)
+  );
+}
 
 /** Entries of one kind from the active ruleset, sorted by their display name. */
 export function entriesOfKind(kind: string, parent?: string) {
@@ -11,6 +21,8 @@ export function entriesOfKind(kind: string, parent?: string) {
     [...c.index.values()]
       // The active ruleset's entries, plus packs the user added (any id that is not another SRD's).
       .filter((e) => e.kind === kind && inRuleset(e.id, character.value.ruleset))
+      // Of a thing that a book has in both editions, the version of the character's (one it already has stays).
+      .filter((e) => offeredIn(e, character.value.ruleset) || held(e.id))
       // A background of the 2024 books gives the ability increases and takes those of a 2014 species away:
       // it is not offered to a 2014 character (one it already has stays, so the choice is not lost).
       .filter(

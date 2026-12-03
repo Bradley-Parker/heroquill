@@ -12,7 +12,7 @@ transfer file). Everything stays on the person's devices; the app uploads nothin
 | `encounters` | the fights of the DM mode (creatures, initiative, hit points, conditions and effects, notes), whole, and the campaigns they belong to (name and party) in `campaigns`, and the effects the DM saved to use again in `dmEffects` | on |
 | `homebrew` | the homebrew packs, whole | on |
 | `edits` | the quick edits of each language, whole (merged on import: the file wins per text) | on |
-| `links` | the **addresses** of the packs imported from Aurora, with whether the 2024 versions were kept | on |
+| `links` | the **addresses** of the packs imported from Aurora | on |
 | `settings` | language, look, units, print options, and whether translation is on with its relay | on |
 | `deeplKey` | the DeepL key | **off** |
 | `translations` | the saved machine translations | off |

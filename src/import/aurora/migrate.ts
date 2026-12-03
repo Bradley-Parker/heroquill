@@ -29,8 +29,21 @@ export function migrationMap(old: PackSnapshot, next: PackSnapshot): Map<string,
   const map = new Map<string, string>();
   const known = new Set(next.entries.map((e) => e.id));
 
-  for (const [aid, oldId] of Object.entries(old.aids ?? {})) {
+  // An entry that one of its elements still makes stays: an import that once took the 2024 Sage for the 2014 one
+  // pointed both elements at it, and now the 2024 one has an entry of its own, which a 2014 character must not get.
+  const kept = new Set(
+    Object.entries(old.aids ?? {})
+      .filter(([aid, oldId]) => next.aids?.[aid] === oldId)
+      .map(([, oldId]) => oldId),
+  );
+  // When every element of an old entry moved, a 2024 book's (`ID_WOTC_PHB24_...`) is followed only if no other is.
+  const of2024 = (aid: string) => /^ID_[A-Z]+_[A-Z0-9]*2[45]_/.test(aid);
+  const ordered = Object.entries(old.aids ?? {}).sort(
+    ([a], [b]) => Number(of2024(a)) - Number(of2024(b)),
+  );
+  for (const [aid, oldId] of ordered) {
     const newId = next.aids?.[aid];
+    if (kept.has(oldId) || (map.has(oldId) && of2024(aid))) continue;
     if (newId && newId !== oldId && known.has(newId)) map.set(oldId, newId);
     // The element is now the entry the app already has (a spell the SRD knows by another name).
     const own = next.existing?.[aid];

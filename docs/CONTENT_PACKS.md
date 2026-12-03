@@ -225,9 +225,9 @@ app cannot apply automatically keep their text, and the report counts them.
 
 The same thing often comes from several books. Entries with one name that say exactly the same
 (text, effects and data, ignoring spacing and curly quotes) are merged into one, and whatever
-referred to the others refers to it. This app follows the 2014 rules, so when something has both a
-2014 and a 2024 version the 2014 one is used and the 2024 one is left out (a checkbox on the packs
-page keeps both); things that exist only in 2024 stay. Items Aurora keeps for its own books (feat
+referred to the others refers to it. When something has both a 2014 and a 2024 version, both are
+kept and each carries its edition in `data.ruleset` (`srd51` or `srd52`): a character is offered
+only the version of its own rules. Things that exist in one edition only are offered to both. Items Aurora keeps for its own books (feat
 unlockers, starting equipment packs) are not imported.
 
 A whole collection can be imported from its index file: the reader follows up to 1500 files, and
@@ -316,7 +316,7 @@ use. They never change an entry's data or effects.
 
 ## Importing a pack again
 
-A pack imported from Aurora keeps where it came from (`source`: the address, or the names of the files), the version of the importer that made it (`importVersion`, compared with `AURORA_IMPORT_VERSION` in `src/import/aurora/index.ts`) and whether the 2024 versions were kept. When the importer is improved, raise the constant: older packs are marked "Needs updating" on the packs page and can be made again with one click. The pack keeps its id, so the characters that use its entries keep working. Raise the constant whenever a change alters what the importer produces.
+A pack imported from Aurora keeps where it came from (`source`: the address, or the names of the files), the version of the importer that made it (`importVersion`, compared with `AURORA_IMPORT_VERSION` in `src/import/aurora/index.ts`). When the importer is improved, raise the constant: older packs are marked "Needs updating" on the packs page and can be made again with one click. The pack keeps its id, so the characters that use its entries keep working. Raise the constant whenever a change alters what the importer produces.
 
 ## Checking the importer against all of Aurora
 

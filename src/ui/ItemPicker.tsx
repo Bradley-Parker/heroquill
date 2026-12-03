@@ -201,18 +201,23 @@ export function ItemPickerDialog() {
     setLimit(PAGE);
   };
 
+  const ruleset = character.value.ruleset;
   const options = useMemo<ItemOption[]>(() => {
     if (!c) return [];
-    return [...c.index.values()]
-      .filter((e) => e.kind === "item")
-      .filter((e) => e.id.startsWith("srd51:") || !/^srd\d+:/.test(e.id))
-      .flatMap((e) => {
-        const kind = itemKind(e);
-        return kind === "enchantment"
-          ? []
-          : [{ id: e.id, name: c.name(e.id), kind, homebrew: isHomebrewId(e.id) }];
-      });
-  }, [c]);
+    return (
+      [...c.index.values()]
+        .filter((e) => e.kind === "item")
+        .filter((e) => e.id.startsWith("srd51:") || !/^srd\d+:/.test(e.id))
+        // Of an item that a book has in both editions, the version of the character's.
+        .filter((e) => typeof e.data.ruleset !== "string" || e.data.ruleset === ruleset)
+        .flatMap((e) => {
+          const kind = itemKind(e);
+          return kind === "enchantment"
+            ? []
+            : [{ id: e.id, name: c.name(e.id), kind, homebrew: isHomebrewId(e.id) }];
+        })
+    );
+  }, [c, ruleset]);
 
   const held = sheet.value ? proficiencyKeys(sheet.value.proficiencies) : undefined;
   const proficientIn = (o: ItemOption) => {

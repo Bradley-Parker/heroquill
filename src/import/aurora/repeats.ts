@@ -101,43 +101,41 @@ export const is2024 = (source: { source: string; aid: string }) =>
   /\(202[45]\)/.test(source.source) || /^ID_[A-Z]+_[A-Z0-9]*2[45]_/.test(source.aid);
 
 /**
- * The books of 2024 repeat much of the 2014 ones with new words. This app follows the 2014
- * rules, so when something has both versions the 2014 one stays and the 2024 one is left out
- * (what refers to it points at the 2014 one). Things that exist only in 2024 stay. Returns how
- * many entries were left out.
+ * The books of 2024 repeat much of the 2014 ones with new words (the Sage of 2024 gives Magic
+ * Initiate and the ability increases). When something has both versions, each keeps the edition
+ * it is written for in `data.ruleset` (`srd51` or `srd52`), so a character is offered the one of
+ * its own rules (`offeredIn`). Things that exist in one edition only are left for both, as before.
+ * Run after `mergeRepeats`: two versions that say the same are one entry for everyone. Returns
+ * how many 2024 entries were marked.
  */
-export function preferOlderEdition(ctx: Context): number {
-  const modern = new Map<string, boolean>();
-  const aidOf = new Map<string, string>();
-  for (const source of ctx.needed) {
-    if (!source.id) continue;
-    modern.set(source.id, is2024(source));
-    aidOf.set(source.id, source.aid);
+export function markEditions(ctx: Context): number {
+  // The editions of the elements each entry stands for: one that merged a 2014 and a 2024 printing of the same
+  // words is for both, whichever of the two the files listed first.
+  const editions = new Map<string, Set<boolean>>();
+  for (const [aid, id] of Object.entries(ctx.result.aids)) {
+    const source = ctx.byAid.get(aid);
+    if (!source) continue;
+    const set = editions.get(id) ?? new Set<boolean>();
+    set.add(is2024(source));
+    editions.set(id, set);
   }
-  const byId = new Map(ctx.result.entries.map((e) => [e.id, e]));
-  const groups = new Map<string, { old: string[]; fresh: string[] }>();
+  const groups = new Map<string, { old: Entry[]; fresh: Entry[] }>();
   for (const entry of ctx.result.entries) {
-    if (!LISTED.has(entry.kind) || !modern.has(entry.id)) continue;
+    const of = editions.get(entry.id);
+    if (!LISTED.has(entry.kind) || of?.size !== 1) continue;
     const key = `${entry.kind}|${plain(ctx.result.strings[`${entry.id}.name`] ?? "")}`;
     const group = groups.get(key) ?? { old: [], fresh: [] };
-    group[modern.get(entry.id) ? "fresh" : "old"].push(entry.id);
+    group[of.has(true) ? "fresh" : "old"].push(entry);
     groups.set(key, group);
   }
-  const replace = new Map<string, string>();
+  let marked = 0;
   for (const { old, fresh } of groups.values()) {
-    // Two 2014 things can share a name (the Blessing of Protection of the DMG and the one of the
-    // Gift): the 2024 one is the one with the same effects, else the first by Aurora id, never
-    // the first that the files happened to list.
-    const sorted = [...old].sort((x, y) => (aidOf.get(x) ?? x).localeCompare(aidOf.get(y) ?? y));
-    for (const id of fresh) {
-      const effects = JSON.stringify(byId.get(id)?.effects);
-      const keep =
-        sorted.find((o) => JSON.stringify(byId.get(o)?.effects) === effects) ?? sorted[0];
-      if (keep) replace.set(id, keep);
-    }
+    if (old.length === 0 || fresh.length === 0) continue;
+    for (const entry of old) entry.data = { ...entry.data, ruleset: "srd51" };
+    for (const entry of fresh) entry.data = { ...entry.data, ruleset: "srd52" };
+    marked += fresh.length;
   }
-  if (replace.size > 0) drop(ctx, replace);
-  return replace.size;
+  return marked;
 }
 
 /**

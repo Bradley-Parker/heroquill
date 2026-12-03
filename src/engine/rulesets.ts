@@ -6,6 +6,18 @@
 export const inRuleset = (entryId: string, ruleset: string): boolean =>
   entryId.startsWith(`${ruleset}:`) || !/^srd\d+:/.test(entryId);
 
+/**
+ * Whether an entry is offered to a character of an edition. An entry of a pack that a book of the other edition
+ * writes again under the same name (Aurora's Sage of 2014 and of 2024) carries its edition in `data.ruleset` and
+ * is offered only there; every other entry goes by `inRuleset`.
+ */
+export const offeredIn = (
+  entry: { id: string; data: Record<string, unknown> },
+  ruleset: string,
+): boolean =>
+  inRuleset(entry.id, ruleset) &&
+  (typeof entry.data.ruleset !== "string" || entry.data.ruleset === ruleset);
+
 /** The flag that the backgrounds of the 2024 books set: they give the ability increases, so the species gives none. */
 const BACKGROUND_ASI_FLAG = "ID_INTERNAL_GRANTS_BACKGROUND_ASI";
 

@@ -10,8 +10,6 @@ export interface AuroraOptions {
   index: ReadonlyMap<string, Entry>;
   /** The display name of an entry of the app (used to recognise duplicates by name). */
   nameOf: (id: string) => string;
-  /** Keep the 2024 version of what already has a 2014 one (by default the 2014 one is used). */
-  keepEditions?: boolean;
 }
 
 export interface AuroraResult {
@@ -26,7 +24,7 @@ export interface AuroraResult {
   duplicates: number;
   /** Entries that repeated another one (same name, text and effects) and were merged into it. */
   merged: number;
-  /** 2024 versions left out because the 2014 version of the same thing is there. */
+  /** 2024 versions of something that a 2014 book has too: both are kept, each for its own edition. */
   editions: number;
   /** Rules (stat formulas, conditions...) that the app cannot apply by itself. */
   unsupportedRules: number;
@@ -165,6 +163,18 @@ export const isAsiOption = (source: Source): boolean =>
   elementTags(source).includes("Custom Ability Score Improvement Option");
 
 /**
+ * An element of the type "Ability Score Improvement" that is a way of taking increases, made as a trait: one of the
+ * two ways above, or one that holds a choice of its own, as the 2024 backgrounds write theirs (Constitution,
+ * Intelligence, Wisdom: +2 and +1, or +1 to all three). The other elements of that type are single abilities.
+ */
+export const isAsiOffer = (source: Source): boolean =>
+  isAsiOption(source) ||
+  (source.type === "Ability Score Improvement" &&
+    (source.el.querySelector('rules > select[type="Ability Score Improvement"]') !== null ||
+      // The +1 to each of the three abilities, which needs no choice.
+      /_ABILITY_SCORE_IMPROVEMENT_COMBINATION_/.test(source.aid)));
+
+/**
  * Optional features a character switches on, as options: Tasha's optional class features (hidden
  * items a character "equips" in Aurora) and the optional features of backgrounds, which stand in
  * for the background's own feature.
@@ -182,7 +192,7 @@ export const isOptionalFeatureItem = (source: Source): boolean =>
 export const kindOf = (source: Source): string | undefined =>
   isOptionalFeatureItem(source)
     ? "option"
-    : (KIND_OF[source.type] ?? (isAsiOption(source) ? "trait" : undefined));
+    : (KIND_OF[source.type] ?? (isAsiOffer(source) ? "trait" : undefined));
 
 /** Types that are granted or offered by other elements. */
 export const FEATURE_TYPES = new Set([

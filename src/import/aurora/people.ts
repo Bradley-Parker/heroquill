@@ -3,7 +3,14 @@ import { emit } from "./emit";
 import { naturalWeaponEffects } from "./naturalWeapons";
 import { REPLACED_BY_FLAG } from "./optionalFeatures";
 import { type Context, FEATURE_TYPES, type Source, ofType, sharesTag } from "./registry";
-import { mapRules, readRules, requirementsMet, selectMatches, translateRequirement } from "./rules";
+import {
+  castingAbilityOf,
+  mapRules,
+  readRules,
+  requirementsMet,
+  selectMatches,
+  translateRequirement,
+} from "./rules";
 import { clean, description, setters, supportsOf } from "./xml";
 
 /** Effects from rules, plus the traits or features the element grants right away. */
@@ -27,8 +34,19 @@ function baseEffects(ctx: Context, source: Source, prefix: string, holds?: Reado
       );
   }
   // "Choose two of these traits" (the half-elf's ability increases, a fighting style...).
-  mapped.offers.forEach(({ rule, options }, i) => {
+  mapped.offers.forEach(({ rule, options, castWith }, i) => {
     if (rule.type === "Archetype" || rule.type === "Sub Race") return;
+    // The ability the element's spells are cast with: an id of its own, so no saved pick of a trait is read as one.
+    if (castWith) {
+      effects.push({
+        type: "choice",
+        id: `${prefix}-ability-${i + 1}`,
+        choose: rule.number,
+        grants: "spellAbility",
+        from: castWith,
+      });
+      return;
+    }
     const from = options.map((o) => o.id).filter((id): id is string => Boolean(id));
     if (from.length > 0)
       effects.push(
@@ -218,13 +236,16 @@ export function importTrait(ctx: Context, source: Source): void {
   // the creature's size, which a race that has no size of its own cannot do by itself.
   const size = CREATURE_SIZES.find((s) => s === mapped.size);
   const sizeEffects: Effect[] = size ? [{ type: "size", size }] : [];
+  // An option that names the ability its own spells are cast with (Wisdom, of a lineage that gives them).
+  const ability = castingAbilityOf(source);
+  const castWith: Effect[] = ability ? [{ type: "spellAbility", ability }] : [];
   // The natural weapons of the species of the books are in a table: Aurora has only their words.
   emit(
     ctx,
     source,
     {},
     { desc: description(source.el) },
-    { effects: [...effects, ...sizeEffects, ...naturalWeaponEffects(source.aid)] },
+    { effects: [...effects, ...sizeEffects, ...castWith, ...naturalWeaponEffects(source.aid)] },
   );
 }
 

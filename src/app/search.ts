@@ -1,5 +1,5 @@
 import type { Entry } from "../data/schema";
-import { inRuleset } from "../engine/rulesets";
+import { offeredIn } from "../engine/rulesets";
 
 /** The part of the loaded content a search reads. */
 export interface Searchable {
@@ -61,7 +61,7 @@ function namesOf(c: Searchable, ruleset?: string) {
   let list = byRuleset.get(ruleset ?? "");
   if (!list) {
     list = [...c.index.values()]
-      .filter((e) => kinds.has(e.kind) && (!ruleset || inRuleset(e.id, ruleset)))
+      .filter((e) => kinds.has(e.kind) && (!ruleset || offeredIn(e, ruleset)))
       .map((e) => {
         const name = c.name(e.id);
         return { id: e.id, kind: e.kind as SearchKind, name, folded: fold(name) };

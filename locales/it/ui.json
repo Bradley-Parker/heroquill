@@ -632,7 +632,7 @@
   "packs.reportNothing": "Da quei file non si è potuto importare nulla.",
   "packs.reportDuplicates": "{n} voci che l'app ha già sono state lasciate fuori.",
   "packs.reportMerged": "{n} voci che ne ripetevano un'altra (stesso nome, testo ed effetti) sono state unite a quella.",
-  "packs.reportEditions": "{n} versioni 2024 sono state lasciate fuori perché c'è già quella 2014.",
+  "packs.reportEditions": "{n} elementi esistono sia nella versione 2014 sia in quella 2024: a ogni personaggio viene proposta quella delle sue regole.",
   "packs.reportSkipped": "Non ancora supportato: {list}.",
   "packs.reportRules": "{n} regole non si possono applicare in automatico; il testo resta, quindi applicale a mano o con la Modifica libera.",
   "packs.addressLabel": "Indirizzo di un file o indice Aurora",

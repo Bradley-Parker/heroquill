@@ -2,7 +2,7 @@ import type { Ability, CreatureSize, Effect, Entry, ProficiencyCategory } from "
 import type { PackIndex } from "./derive";
 import type { OptionNeed } from "./optionNeeds";
 import { evaluateRequirements } from "./requirements";
-import { inRuleset, localizeSpells } from "./rulesets";
+import { localizeSpells, offeredIn } from "./rulesets";
 import { type Warning, warn } from "./warnings";
 
 type ChoiceEffect = Extract<Effect, { type: "choice" }>;
@@ -77,14 +77,26 @@ function renumbered(picked: string, options: string[]): string | undefined {
  * of the Pact of the Tome come from the list of any class), or every language a person can learn
  * when a language choice lists none.
  */
-function optionsOf(index: PackIndex, choice: ChoiceEffect, ruleset?: string): string[] {
-  if (choice.from.length > 0) return choice.from;
+function optionsOf(
+  index: PackIndex,
+  choice: ChoiceEffect,
+  ruleset?: string,
+  picks: readonly string[] = [],
+): string[] {
+  // Of what a book has in both editions, the version of the character's; one picked before stays. A list written
+  // out (the spells of a class that a 2024 feat of Aurora offers) loses only the other edition's version: its
+  // 2014 SRD spells are there for a 2024 character too, who gets their 2024 twins.
+  const otherEdition = (e: Entry | undefined) =>
+    ruleset !== undefined &&
+    typeof e?.data.ruleset === "string" &&
+    e.data.ruleset !== ruleset &&
+    !picks.includes(e.id);
+  if (choice.from.length > 0) return choice.from.filter((id) => !otherEdition(index.get(id)));
+  const offered = (e: Entry) => !ruleset || offeredIn(e, ruleset) || picks.includes(e.id);
   // A version of a feat that something else gives (Magic Initiate (Wizard) of the Sage) is not offered on its own.
   if (choice.grants === "feat")
     return [...index.values()]
-      .filter(
-        (e) => e.kind === "feat" && !e.data.variantOf && (!ruleset || inRuleset(e.id, ruleset)),
-      )
+      .filter((e) => e.kind === "feat" && !e.data.variantOf && offered(e))
       .map((e) => e.id);
   if (
     choice.grants === "spell" &&
@@ -92,7 +104,7 @@ function optionsOf(index: PackIndex, choice: ChoiceEffect, ruleset?: string): st
   )
     return [...index.values()]
       .filter((e) => {
-        if (e.kind !== "spell" || (ruleset && !inRuleset(e.id, ruleset))) return false;
+        if (e.kind !== "spell" || !offered(e)) return false;
         const level = typeof e.data.level === "number" ? e.data.level : 0;
         if (choice.spellLevel !== undefined && level !== choice.spellLevel) return false;
         if (choice.spellUpTo !== undefined && level > choice.spellUpTo) return false;
@@ -113,7 +125,7 @@ function optionsOf(index: PackIndex, choice: ChoiceEffect, ruleset?: string): st
           .filter(
             (e) =>
               e.kind === "language" &&
-              (!ruleset || inRuleset(e.id, ruleset)) &&
+              offered(e) &&
               !OUT_OF_REACH_LANGUAGES.has(String(e.data.type ?? "")),
           )
           // The slug a grant of the language names: a second language of one name in a pack is
@@ -218,7 +230,8 @@ function walkEffects(
     const key = `${source}/${choice.id}`;
     const selected: string[] = [];
     const used = choice.grants === "abilityBonus" ? taken.get(source) : undefined;
-    const all = optionsOf(index, choice, ruleset).filter((o) => !used?.has(o));
+    const picks = selections[key] ?? [];
+    const all = optionsOf(index, choice, ruleset, picks).filter((o) => !used?.has(o));
     // A language of your choice is not one the character already speaks (the human's Common): those
     // are not offered, though a pick made before stays.
     const spoken =
@@ -229,7 +242,6 @@ function walkEffects(
             ),
           )
         : undefined;
-    const picks = selections[key] ?? [];
     const options = spoken ? all.filter((o) => !spoken.has(o) || picks.includes(o)) : all;
     for (const picked of picks) {
       // An entry that was numbered differently when the pack was imported again (`charisma-2`

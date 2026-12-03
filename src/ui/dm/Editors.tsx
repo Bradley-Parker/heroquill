@@ -28,7 +28,7 @@ import {
   setInitiative,
   toggleCondition,
 } from "../../engine/encounter";
-import { inRuleset } from "../../engine/rulesets";
+import { offeredIn } from "../../engine/rulesets";
 import { type UiKey, ui } from "../../i18n/ui";
 import { damageName } from "../damageName";
 import { effectLine } from "../play/ActiveEffects";
@@ -43,9 +43,7 @@ export function conditionOptions(ruleset: string): { id: string; name: string }[
   const c = content.value;
   if (!c) return [];
   return [...c.index.values()]
-    .filter(
-      (e) => e.kind === "condition" && inRuleset(e.id, ruleset) && !e.id.endsWith("/exhaustion"),
-    )
+    .filter((e) => e.kind === "condition" && offeredIn(e, ruleset) && !e.id.endsWith("/exhaustion"))
     .map((e) => ({ id: e.id, name: c.name(e.id) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

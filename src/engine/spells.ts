@@ -45,6 +45,8 @@ interface Input {
   /** The spells that effects (a feature, a trait) offer on top of the class's list. */
   added?: SpellListAdd[];
   classId: string;
+  /** The character's edition: of a spell a book has in both, the version it is offered. */
+  ruleset?: string;
   /** The class the character has, when `classId` is only the list its subclass picks from. */
   ownerId?: string;
   data: ClassData;
@@ -61,12 +63,25 @@ interface Input {
 
 const spellLevel = (entry: Entry) => entry.data.level as number;
 
-/** Spell ids on a class's list with a level in [min, max], sorted by level then id. */
-function classSpellPool(index: PackIndex, classId: string, min: number, max: number): string[] {
+/**
+ * Spell ids on a class's list with a level in [min, max], sorted by level then id. Of a spell that a book has in both
+ * editions, the version of the character's edition (`edition`), else of the class's own.
+ */
+function classSpellPool(
+  index: PackIndex,
+  classId: string,
+  min: number,
+  max: number,
+  edition = /^(srd\d+):/.exec(classId)?.[1],
+  picked: ReadonlySet<string> = new Set(),
+): string[] {
   const found: Entry[] = [];
   for (const entry of index.values()) {
     if (entry.kind !== "spell") continue;
     if (!(entry.data.classes as string[]).includes(classId)) continue;
+    // A spell picked before stays, so a re-imported pack does not take a character's spells away.
+    const other = typeof entry.data.ruleset === "string" && entry.data.ruleset !== edition;
+    if (edition && other && !picked.has(entry.id)) continue;
     if (spellLevel(entry) >= min && spellLevel(entry) <= max) found.push(entry);
   }
   return found
@@ -98,10 +113,12 @@ function addedPool(
   min: number,
   max: number,
   twin = false,
+  edition?: string,
+  picked?: ReadonlySet<string>,
 ): string[] {
   const ids = added.flatMap((a) => [
     ...a.spells,
-    ...a.fromClasses.flatMap((c) => classSpellPool(index, c, min, max)),
+    ...a.fromClasses.flatMap((c) => classSpellPool(index, c, min, max, edition, picked)),
   ]);
   return ids
     .map((id) => (twin ? spellFor2024(id, index) : id))
@@ -166,6 +183,11 @@ export function deriveSpellLists(input: Input): SpellLists {
   if (!casting) throw new Error(`${classId} is not a spellcasting class`);
   // The spells the subclass of a book names are those of the 2014 SRD: a 2024 class takes the 2024 spells.
   const twin = (input.ownerId ?? classId).startsWith("srd52:");
+  const held = new Set([
+    ...(picks?.cantrips ?? []),
+    ...(picks?.known ?? []),
+    ...(picks?.prepared ?? []),
+  ]);
   const row = data.levels.find((l) => l.level === level);
   const maxSpellLevel = highestSpellLevel(data, level);
 
@@ -196,9 +218,9 @@ export function deriveSpellLists(input: Input): SpellLists {
       row.cantripsKnown,
       free([
         ...new Set([
-          ...classSpellPool(index, classId, 0, 0),
+          ...classSpellPool(index, classId, 0, 0, input.ruleset, held),
           ...expandedPool(index, adding, 0, 0, twin),
-          ...addedPool(index, added, 0, 0, twin),
+          ...addedPool(index, added, 0, 0, twin, input.ruleset, held),
         ]),
       ]),
       classId,
@@ -208,9 +230,9 @@ export function deriveSpellLists(input: Input): SpellLists {
 
   const leveled = [
     ...new Set([
-      ...classSpellPool(index, classId, 1, maxSpellLevel),
+      ...classSpellPool(index, classId, 1, maxSpellLevel, input.ruleset, held),
       ...expandedPool(index, adding, 1, maxSpellLevel, twin),
-      ...addedPool(index, added, 1, maxSpellLevel, twin),
+      ...addedPool(index, added, 1, maxSpellLevel, twin, input.ruleset, held),
     ]),
   ];
   const preparation = casting.preparation;

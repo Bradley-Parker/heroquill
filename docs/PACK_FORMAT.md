@@ -1068,6 +1068,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | --- | --- | --- | --- |
 | `speed` | number (integer, min 0, feet) | **yes** |  |
 | `size` | `tiny` or `small` or `medium` or `large` or `huge` or `gargantuan` | no | Absent when the species lets the person pick a size (a `size` choice). |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `subspecies`
 
@@ -1076,6 +1077,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `replacesSpecies` | boolean | no | Stands in for its species: the species' own effects are not applied. |
 | `speed` | number (integer, min 0, feet) | no |  |
 | `size` | `tiny` or `small` or `medium` or `large` or `huge` or `gargantuan` | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `class`
 
@@ -1124,6 +1126,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `startingWealth` | object { dice, multiplier } | no |  |
 | `startingWealth.dice` | dice (`1d8`, `2d6+3`) | **yes** |  |
 | `startingWealth.multiplier` | number | **yes** |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `subclass`
 
@@ -1146,6 +1149,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `spellcasting.schools` | list of slug of a school | no |  |
 | `spellcasting.startsAtLevel` | number | **yes** |  |
 | `spellcasting.kind` | `full` or `half` or `third` or `pact` | **yes** |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `feature`
 
@@ -1160,6 +1164,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `prerequisites` | list of object { type, level } or object { type, feature } or object { type, spell } or object { ability, minimum } | no |  |
 | `requires` | text | no | A requirement, written as Aurora writes it. |
 | `featureSpecific` | any JSON | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `background`
 
@@ -1176,6 +1181,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `startingChoices[].options[].requires` | text | no |  |
 | `abilityScores` | list of `str` or `dex` or `con` or `int` or `wis` or `cha` | no |  |
 | `feat` | entry id (feat) | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `trait`
 
@@ -1184,6 +1190,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `activation` | text | no |  |
 | `class` | entry id (class) | no |  |
 | `traitSpecific` | any JSON | no | Numbers of the trait's mechanics, like a breath weapon. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `spell`
 
@@ -1211,6 +1218,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `areaOfEffect` | object { type?, size? } | no |  |
 | `areaOfEffect.type` | text | no |  |
 | `areaOfEffect.size` | number | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `item`
 
@@ -1278,28 +1286,34 @@ it by hand. Run `npm run docs:pack` to update it.
 | `vehicle.damageThreshold` | number | no |  |
 | `poison` | object { delivery? } | no |  |
 | `poison.delivery` | `ingested` or `inhaled` or `contact` or `injury` | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `property`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `mastery` | boolean | no | A weapon mastery property of the 2024 rules. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `ability`
 
-No fields: the entry is its name and its text.
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `skill`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `ability` | `str` or `dex` or `con` or `int` or `wis` or `cha` | **yes** |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `language`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `type` | `standard` or `exotic` (a menu) | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `feat`
 
@@ -1312,6 +1326,7 @@ No fields: the entry is its name and its text.
 | `requirements` | text | no |  |
 | `featureNamed` | any JSON | no |  |
 | `variantOf` | entry id (feat) | no | The feat this is one version of (Magic Initiate (Wizard)): something else gives it, so no list of feats offers it alone, and the feat it opens is listed as it. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `proficiency`
 
@@ -1319,20 +1334,26 @@ No fields: the entry is its name and its text.
 | --- | --- | --- | --- |
 | `category` | `skill` or `save` or `weapon` or `armor` or `tool` or `language` | **yes** |  |
 | `target` | text | **yes** |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `school`
 
-No fields: the entry is its name and its text.
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `condition`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `color` | text (picked: color) | no | The glow at the edges of the play screen while the condition lasts: a colour name or #rrggbb. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `alignment`
 
-No fields: the entry is its name and its text.
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `monster`
 
@@ -1427,6 +1448,7 @@ No fields: the entry is its name and its text.
 | `legendary[].multiattack` | any JSON | no | The attacks of a multiattack: the position of each action and how many times. |
 | `legendary[].spellcasting` | any JSON | no |  |
 | `forms` | any JSON | no | The creatures a shapechanger can become. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `deity`
 
@@ -1434,6 +1456,7 @@ No fields: the entry is its name and its text.
 | --- | --- | --- | --- |
 | `alignment` | entry id (alignment) | no |  |
 | `domains` | text | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `option`
 
@@ -1443,22 +1466,27 @@ No fields: the entry is its name and its text.
 | `backgroundFeature` | boolean | no | A text-only option that stands in for the feature of the background. |
 | `prerequisites` | list of object { type, level } or object { type, feature } or object { type, spell } or object { ability, minimum } | no |  |
 | `requires` | text | no |  |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `reserve`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `recharge` | `long` or `short` | no | When the points of the reserve come back: after a long rest or after a short one. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `damage`
 
-No fields: the entry is its name and its text.
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `component`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `code` | text | **yes** | The short code of the component (one to three letters or digits, such as A or O), ticked in the form of a spell. |
+| `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 ### Effects
 

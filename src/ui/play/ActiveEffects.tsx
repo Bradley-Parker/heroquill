@@ -14,7 +14,7 @@ import {
   setInspiration,
   setSpellActive,
 } from "../../engine/play";
-import { inRuleset } from "../../engine/rulesets";
+import { offeredIn } from "../../engine/rulesets";
 import { EFFECT_TYPES } from "../../homebrew/catalog";
 import { signed, ui } from "../../i18n/ui";
 import { damageName } from "../damageName";
@@ -236,7 +236,7 @@ function effectSpells(): { id: string; name: string; level: number }[] {
   if (!c) return [];
   return [...c.index.values()]
     .filter(
-      (e) => e.kind === "spell" && e.effects.length > 0 && inRuleset(e.id, character.value.ruleset),
+      (e) => e.kind === "spell" && e.effects.length > 0 && offeredIn(e, character.value.ruleset),
     )
     .map((e) => ({ id: e.id, name: c.name(e.id), level: Number(e.data.level ?? 0) }))
     .sort((a, b) => a.name.localeCompare(b.name));

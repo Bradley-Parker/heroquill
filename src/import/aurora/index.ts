@@ -31,6 +31,7 @@ import {
   type Source,
   allocate,
   indexExisting,
+  isAsiOffer,
   isAsiOption,
   isOptionalFeatureItem,
   kindOf,
@@ -39,7 +40,7 @@ import {
   pairedEntry,
   readSources,
 } from "./registry";
-import { mergeRepeats, preferOlderEdition } from "./repeats";
+import { markEditions, mergeRepeats } from "./repeats";
 import { readRules, selectMatches } from "./rules";
 import { findUnresolved } from "./unresolved";
 import { AuroraParseError, clean } from "./xml";
@@ -51,7 +52,7 @@ export { AuroraParseError, slugify } from "./xml";
  * the entries or texts it makes: packs imported with an older version are marked as needing an
  * update, and can be imported again with a click.
  */
-export const AURORA_IMPORT_VERSION = 44;
+export const AURORA_IMPORT_VERSION = 45;
 export type { AuroraOptions, AuroraResult } from "./registry";
 
 /**
@@ -121,10 +122,12 @@ function isBookkeeping(source: Source): boolean {
  * shows which one is which. A name that is alone keeps its plain name.
  */
 function nameSameNames(ctx: Context): void {
+  // The 2014 and the 2024 version of one thing are never offered together (`markEditions`): they keep the plain name.
+  const editionOf = new Map(ctx.result.entries.map((e) => [e.id, String(e.data.ruleset ?? "")]));
   const groups = new Map<string, Source[]>();
   for (const source of ctx.needed) {
     if (!source.id || !source.kind || !LISTED_KINDS.has(source.kind)) continue;
-    const key = `${source.kind}|${source.name.toLowerCase()}`;
+    const key = `${source.kind}|${source.name.toLowerCase()}|${editionOf.get(source.id) ?? ""}`;
     groups.set(key, [...(groups.get(key) ?? []), source]);
   }
   for (const group of groups.values()) {
@@ -246,13 +249,21 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
     for (const rule of readRules(source.el)) {
       // A rule that does not hold now may hold with the next choice: what it grants is made too.
       if (rule.tag === "grant" && FEATURE_TYPES.has(rule.type)) mark(ctx.byAid.get(rule.id));
-      else if (rule.tag === "select" && FEATURE_TYPES.has(rule.type)) {
+      // A 2024 background grants its feat as the version for one list, a feat feature (Magic Initiate's Wizard).
+      else if (rule.tag === "grant" && rule.type === "Feat") {
+        const target = ctx.byAid.get(rule.id);
+        if (target && FEATURE_TYPES.has(target.type)) mark(target);
+      } else if (rule.tag === "select" && FEATURE_TYPES.has(rule.type)) {
         for (const option of ofType(ctx, rule.type))
           if (selectMatches(rule.supports, option)) mark(option);
       } else if (rule.tag === "select" && rule.type === "Ability Score Improvement") {
         // The ways of taking the free ability increase of an origin are made when it offers them.
         for (const option of ofType(ctx, rule.type))
-          if (isAsiOption(option) && selectMatches(rule.supports, option)) mark(option);
+          if (isAsiOffer(option) && selectMatches(rule.supports, option)) mark(option);
+      } else if (rule.tag === "grant" && rule.type === "Ability Score Improvement") {
+        // The increases a 2024 background gives, as a choice of ways to take them.
+        const target = ctx.byAid.get(rule.id);
+        if (target && isAsiOffer(target)) mark(target);
       }
     }
   };
@@ -344,8 +355,8 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
     }
   }
 
-  result.editions = options.keepEditions ? 0 : preferOlderEdition(ctx);
   result.merged = mergeRepeats(ctx);
+  result.editions = markEditions(ctx);
   nameSameNames(ctx);
   nameVariantsBySpecies(ctx);
   result.sources = [...new Set(result.sources)].sort();

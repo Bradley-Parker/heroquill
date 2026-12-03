@@ -7,7 +7,9 @@ import { createCharacter } from "../../engine/character";
 import { collectEffects } from "../../engine/choices";
 import { deriveSheet, indexPacks } from "../../engine/derive";
 import { plainEffects } from "../../engine/requirements";
+import { offeredIn } from "../../engine/rulesets";
 import { SRD51_FILES, loadSrd51Strings, srd51Index, srd51Packs } from "../../test/srd51";
+import { srd52Packs } from "../../test/srd52";
 import { AuroraParseError, type AuroraResult, parseAurora, slugify } from "./index";
 import { healingDice } from "./items";
 import { requirementsMet } from "./rules";
@@ -2285,22 +2287,25 @@ describe("collections written for other readers", () => {
     ]);
   });
 
-  it("uses the 2014 version when a 2024 one exists, and keeps what is only in 2024", () => {
+  it("keeps the 2014 and the 2024 version of one thing, each offered to its own edition", () => {
     const reborn = result.entries.filter((e) =>
       result.strings[`${e.id}.name`]?.startsWith("Reborn"),
     );
-    expect(reborn).toHaveLength(1);
-    expect(result.strings[`${reborn[0]?.id}.desc`]).toBe("The old words.");
+    expect(reborn).toHaveLength(2);
+    const of = (ruleset: string) => reborn.filter((e) => offeredIn(e, ruleset));
+    expect(of("srd51").map((e) => result.strings[`${e.id}.desc`])).toEqual(["The old words."]);
+    expect(of("srd52").map((e) => result.strings[`${e.id}.desc`])).toEqual(["The new words."]);
+    // Never listed together, so neither needs its book in the name.
+    expect(reborn.map((e) => result.strings[`${e.id}.name`])).toEqual([
+      "Reborn Bolt",
+      "Reborn Bolt",
+    ]);
     expect(result.editions).toBe(1);
-    expect(result.entries.some((e) => result.strings[`${e.id}.name`] === "Brand New Bolt")).toBe(
-      true,
+    // What exists only in 2024 is for everyone, as before.
+    const brandNew = result.entries.find(
+      (e) => result.strings[`${e.id}.name`] === "Brand New Bolt",
     );
-
-    const both = parseAurora([LEGACY], { ...options, keepEditions: true });
-    expect(
-      both.entries.filter((e) => both.strings[`${e.id}.name`]?.startsWith("Reborn")),
-    ).toHaveLength(2);
-    expect(both.editions).toBe(0);
+    expect(brandNew && offeredIn(brandNew, "srd51") && offeredIn(brandNew, "srd52")).toBe(true);
   });
 
   it("leaves out the items Aurora keeps for its own books", () => {
@@ -2489,5 +2494,211 @@ describe("an Extra Attack of Aurora", () => {
     expect(effects).toContainEqual({ type: "extraAttack", attacks: 2, minLevel: 6 });
     expect(effects).toContainEqual({ type: "extraAttack", attacks: 3, minLevel: 11 });
     expect(effects.filter((e) => e.type === "featureValue")).toHaveLength(2);
+  });
+});
+
+describe("a background and feats of the 2024 books", () => {
+  const set = wrap(`
+    <element name="Strength +1" type="Ability Score Improvement" source="Internal" id="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_STRENGTH">
+      <supports>Feat Ability Score Increase</supports>
+      <rules><stat name="strength" value="1" /></rules>
+    </element>
+    <element name="Constitution +1" type="Ability Score Improvement" source="Internal" id="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_CONSTITUTION">
+      <supports>Feat Ability Score Increase</supports>
+      <rules><stat name="constitution" value="1" /></rules>
+    </element>
+    <element name="Sturdy" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_STURDY">
+      <description><p>Increase your Strength or Constitution by 1.</p></description>
+      <rules>
+        <select type="Ability Score Improvement" name="Ability Score Increase" supports="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_STRENGTH|ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_CONSTITUTION" />
+      </rules>
+    </element>
+    <element name="Keen" type="Feat" source="Test Book (2024)" id="ID_T24_FEAT_KEEN">
+      <description><p>Increase one ability score by 1.</p></description>
+      <rules>
+        <select type="Ability Score Improvement" name="Ability Score Increase" supports="Feat Ability Score Increase" />
+      </rules>
+    </element>
+    <element name="Constitution, Intelligence, Wisdom" type="Ability Score Improvement" source="Internal" id="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_COMBINATION_CON_INT_WIS">
+      <supports>Custom Background Ability Score Combination</supports>
+      <rules>
+        <select type="Ability Score Improvement" name="Option" supports="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_COMBINATION_CON_INT_WIS_1|ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_COMBINATION_CON_INT_WIS_2" />
+      </rules>
+    </element>
+    <element name="Plus Two and One" type="Ability Score Improvement" source="Internal" id="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_COMBINATION_CON_INT_WIS_1">
+      <rules>
+        <select type="Ability Score Improvement" name="+2" supports="ID_WOTC_TCOE_OPTION_CUSTOMIZED_ASI_CONSTITUTION_INCREASE_2|ID_WOTC_TCOE_OPTION_CUSTOMIZED_ASI_INTELLIGENCE_INCREASE_2|ID_WOTC_TCOE_OPTION_CUSTOMIZED_ASI_WISDOM_INCREASE_2" />
+        <select type="Ability Score Improvement" name="+1" supports="ID_WOTC_TCOE_OPTION_CUSTOMIZED_ASI_CONSTITUTION_INCREASE_1|ID_WOTC_TCOE_OPTION_CUSTOMIZED_ASI_INTELLIGENCE_INCREASE_1|ID_WOTC_TCOE_OPTION_CUSTOMIZED_ASI_WISDOM_INCREASE_1" />
+      </rules>
+    </element>
+    <element name="Plus One Each" type="Ability Score Improvement" source="Internal" id="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_COMBINATION_CON_INT_WIS_2">
+      <rules>
+        <stat name="constitution" value="1" />
+        <stat name="intelligence" value="1" />
+        <stat name="wisdom" value="1" />
+      </rules>
+    </element>
+    <element name="Initiate" type="Feat Feature" source="Test Book (2024)" id="ID_T24_FEAT_INITIATE_WIZARD">
+      <rules>
+        <select type="Feat Feature" name="Spellcasting Ability" supports="ID_T24_FEAT_FEATURE_INITIATE_INTELLIGENCE|ID_T24_FEAT_FEATURE_INITIATE_WISDOM" />
+        <select type="Spell" name="Cantrip" supports="0,Wizard" number="2" />
+      </rules>
+    </element>
+    <element name="Intelligence" type="Feat Feature" source="Test Book (2024)" id="ID_T24_FEAT_FEATURE_INITIATE_INTELLIGENCE">
+      <description><p>Your spellcasting ability for this feat's spells is Intelligence.</p></description>
+    </element>
+    <element name="Wisdom" type="Feat Feature" source="Test Book (2024)" id="ID_T24_FEAT_FEATURE_INITIATE_WISDOM">
+      <description><p>Your spellcasting ability for this feat's spells is Wisdom.</p></description>
+    </element>
+    <element name="Scholar" type="Background" source="Test Book" id="ID_T14_BACKGROUND_SCHOLAR">
+      <description><p>The old scholar.</p></description>
+      <rules><grant type="Proficiency" id="ID_PROFICIENCY_SKILL_HISTORY" /></rules>
+    </element>
+    <element name="Scholar" type="Background" source="Test Book (2024)" id="ID_T24_BACKGROUND_SCHOLAR">
+      <description><p>The new scholar.</p></description>
+      <rules>
+        <grant type="Ability Score Improvement" id="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_COMBINATION_CON_INT_WIS" />
+        <grant type="Feat" id="ID_T24_FEAT_INITIATE_WIZARD" />
+        <grant type="Proficiency" id="ID_PROFICIENCY_SKILL_ARCANA" />
+      </rules>
+    </element>`);
+  const made = parseAurora([set], options);
+  const named = (name: string, kind?: string) =>
+    made.entries.filter(
+      (e) => made.strings[`${e.id}.name`] === name && (kind === undefined || e.kind === kind),
+    );
+  const one = (name: string) => {
+    const [found] = named(name);
+    if (!found) throw new Error(`missing ${name}`);
+    return found;
+  };
+
+  it("reads the +1 of a feat, among the abilities it names or all six", () => {
+    expect(one("Sturdy").effects).toEqual([
+      {
+        type: "choice",
+        id: "feat-1",
+        choose: 1,
+        grants: "abilityBonus",
+        from: ["str", "con"],
+        value: 1,
+      },
+    ]);
+    expect(one("Keen").effects).toEqual([
+      {
+        type: "choice",
+        id: "feat-1",
+        choose: 1,
+        grants: "abilityBonus",
+        from: ["str", "dex", "con", "int", "wis", "cha"],
+        value: 1,
+      },
+    ]);
+  });
+
+  it("offers the increases of the background as +2 and +1, or +1 to each of the three", () => {
+    expect(one("Plus Two and One").effects).toEqual([
+      {
+        type: "choice",
+        id: "trait-1",
+        choose: 1,
+        grants: "abilityBonus",
+        from: ["con", "int", "wis"],
+        value: 2,
+      },
+      {
+        type: "choice",
+        id: "trait-2",
+        choose: 1,
+        grants: "abilityBonus",
+        from: ["con", "int", "wis"],
+        value: 1,
+      },
+    ]);
+    expect(one("Plus One Each").effects).toEqual([
+      { type: "abilityBonus", ability: "con", value: 1 },
+      { type: "abilityBonus", ability: "int", value: 1 },
+      { type: "abilityBonus", ability: "wis", value: 1 },
+    ]);
+    expect(one("Constitution, Intelligence, Wisdom").effects).toEqual([
+      {
+        type: "choice",
+        id: "trait-offer-1",
+        choose: 1,
+        grants: "trait",
+        from: [one("Plus Two and One").id, one("Plus One Each").id],
+      },
+    ]);
+  });
+
+  it("makes the ability a feat's spells are cast with a choice of the feat itself", () => {
+    const effects = one("Initiate").effects;
+    expect(effects).toContainEqual({
+      type: "choice",
+      id: "trait-ability-1",
+      choose: 1,
+      grants: "spellAbility",
+      from: ["int", "wis"],
+    });
+    // Its own id: the spells keep theirs, as they were before the ability was read.
+    expect(effects).toContainEqual(
+      expect.objectContaining({ id: "trait-1", grants: "spell", choose: 2 }),
+    );
+  });
+
+  it("marks the same editions whatever the order of the files", () => {
+    const elements = set.match(/<element [\s\S]*?<\/element>/g) ?? [];
+    const reversed = wrap([...elements].reverse().join(""));
+    const again = parseAurora([reversed], options);
+    const marks = (r: AuroraResult) =>
+      Object.fromEntries(r.entries.map((e) => [e.id, e.data.ruleset ?? null]));
+    expect(marks(again)).toEqual(marks(made));
+  });
+
+  it("keeps the background of each edition for the characters of that edition", () => {
+    const [old, fresh] = named("Scholar", "background").sort((a, b) => a.id.localeCompare(b.id));
+    expect(old && made.strings[`${old.id}.desc`]).toBe("The old scholar.");
+    expect(fresh && made.strings[`${fresh.id}.desc`]).toBe("The new scholar.");
+    expect(old && offeredIn(old, "srd51") && !offeredIn(old, "srd52")).toBe(true);
+    expect(fresh && offeredIn(fresh, "srd52") && !offeredIn(fresh, "srd51")).toBe(true);
+  });
+
+  it("gives a 2024 character the background's increases and the feat's cantrips, cast with the ability picked", () => {
+    const pack = parsePack({
+      manifest: {
+        id: "imp1",
+        ruleset: "custom",
+        version: "1",
+        license: "Personal",
+        attribution: "x",
+      },
+      entries: made.entries,
+    });
+    const index = indexPacks(...srd51Packs, ...srd52Packs, pack);
+    const fresh = named("Scholar", "background").find((e) => e.data.ruleset === "srd52");
+    const c = createCharacter("srd52");
+    c.choices.background = fresh?.id ?? "";
+    c.abilityBase = { str: 10, dex: 10, con: 10, int: 10, wis: 14, cha: 10 };
+    const first = deriveSheet(c, index);
+    const keyOf = (grants: string, value?: number) =>
+      first.choices.find((p) => p.grants === grants && (value === undefined || p.value === value))
+        ?.key ?? "";
+    c.selections = {
+      [keyOf("trait")]: [one("Plus Two and One").id],
+      [keyOf("spellAbility")]: ["wis"],
+      [keyOf("spell")]: ["srd52:spell/fire-bolt", "srd52:spell/light"],
+    };
+    const second = deriveSheet(c, index);
+    const pick = (grants: string, value: number) =>
+      second.choices.find((p) => p.grants === grants && p.value === value)?.key ?? "";
+    c.selections[pick("abilityBonus", 2)] = ["wis"];
+    c.selections[pick("abilityBonus", 1)] = ["con"];
+    const sheet = deriveSheet(c, index);
+    expect(sheet.abilities.wis.score).toBe(16);
+    expect(sheet.abilities.con.score).toBe(11);
+    expect(sheet.grantedCasting.map((g) => [g.spell, g.ability, g.saveDc])).toEqual([
+      ["srd52:spell/fire-bolt", "wis", 13],
+      ["srd52:spell/light", "wis", 13],
+    ]);
   });
 });
