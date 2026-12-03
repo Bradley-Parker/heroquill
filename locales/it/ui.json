@@ -3068,5 +3068,6 @@
   "featureValue.hp": "Punti ferita",
   "featureValue.tempHp": "Punti ferita temporanei",
   "featureValue.dice": "Dadi",
-  "featureValue.damage": "Danni"
+  "featureValue.damage": "Danni",
+  "choice.kind.spellAbility": "Caratteristica da incantatore"
 }

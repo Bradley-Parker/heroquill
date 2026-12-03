@@ -25,6 +25,7 @@ function optionLabel(c: Content, ruleset: string, choice: PendingChoice, option:
     case "language":
       return c.name(`${ruleset}:language/${option}`);
     case "abilityBonus":
+    case "spellAbility":
       return c.name(`${ruleset}:ability/${option}`);
     case "spell":
     case "trait":

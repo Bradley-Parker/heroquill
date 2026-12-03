@@ -10,7 +10,8 @@ export function currentOwner(): Owner | undefined {
   const highest = classes.reduce((best, c) => Math.max(best, c.level), 0);
   return {
     pb: s.proficiencyBonus,
-    spellAttack: s.spellcasters[0]?.attackBonus ?? s.proficiencyBonus,
+    spellAttack:
+      s.spellcasters[0]?.attackBonus ?? s.grantedCasting[0]?.attackBonus ?? s.proficiencyBonus,
     mods: Object.fromEntries(ABILITIES.map((a) => [a, s.abilities[a].modifier])),
     levelIn: (className) =>
       (className && classes.find((c) => c.classId.endsWith(`/${className}`))?.level) || highest,

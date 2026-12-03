@@ -3068,5 +3068,6 @@
   "featureValue.hp": "Trefferpunkte",
   "featureValue.tempHp": "Temporäre Trefferpunkte",
   "featureValue.dice": "Würfel",
-  "featureValue.damage": "Schaden"
+  "featureValue.damage": "Schaden",
+  "choice.kind.spellAbility": "Zauberattribut"
 }

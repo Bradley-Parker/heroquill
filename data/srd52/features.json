@@ -3146,8 +3146,15 @@
       "parent": "srd52:feature/warlock-eldritch-invocations",
       "effects": [
         {
-          "type": "trait",
-          "id": "srd52:feat/magic-initiate"
+          "type": "choice",
+          "id": "spell-list",
+          "choose": 1,
+          "grants": "trait",
+          "from": [
+            "srd52:feat/magic-initiate-cleric",
+            "srd52:feat/magic-initiate-druid",
+            "srd52:feat/magic-initiate-wizard"
+          ]
         }
       ],
       "data": {

@@ -28,15 +28,7 @@
         },
         {
           "type": "trait",
-          "id": "srd52:feat/magic-initiate"
-        },
-        {
-          "type": "trait",
-          "id": "srd52:trait/magic-initiate-cleric"
-        },
-        {
-          "type": "flag",
-          "id": "magic-initiate-list-given"
+          "id": "srd52:feat/magic-initiate-cleric"
         },
         {
           "type": "choice",
@@ -55,7 +47,7 @@
           "wis",
           "cha"
         ],
-        "feat": "srd52:feat/magic-initiate",
+        "feat": "srd52:feat/magic-initiate-cleric",
         "startingChoices": [
           {
             "options": [
@@ -202,15 +194,7 @@
         },
         {
           "type": "trait",
-          "id": "srd52:feat/magic-initiate"
-        },
-        {
-          "type": "trait",
-          "id": "srd52:trait/magic-initiate-wizard"
-        },
-        {
-          "type": "flag",
-          "id": "magic-initiate-list-given"
+          "id": "srd52:feat/magic-initiate-wizard"
         },
         {
           "type": "choice",
@@ -229,7 +213,7 @@
           "int",
           "wis"
         ],
-        "feat": "srd52:feat/magic-initiate",
+        "feat": "srd52:feat/magic-initiate-wizard",
         "startingChoices": [
           {
             "options": [

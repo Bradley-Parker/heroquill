@@ -1311,6 +1311,7 @@ No fields: the entry is its name and its text.
 | `requires` | text | no |  |
 | `requirements` | text | no |  |
 | `featureNamed` | any JSON | no |  |
+| `variantOf` | entry id (feat) | no | The feat this is one version of (Magic Initiate (Wizard)): something else gives it, so no list of feats offers it alone, and the feat it opens is listed as it. |
 
 #### `proficiency`
 
@@ -1461,7 +1462,7 @@ No fields: the entry is its name and its text.
 
 ### Effects
 
-38 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+39 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
@@ -1470,6 +1471,14 @@ Sets a name that `when.requires` can ask for, for a rule that says "this is held
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | text | **yes** |  |
+
+#### `spellAbility`
+
+The ability (`int`, `wis`, `cha`...) that the spells this entry gives are cast with, where no class of the character casts them: the sheet works out their save DC and attack bonus from it. A feat or a trait that lets the person pick the ability gives it through a `choice` with `grants: spellAbility`.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `ability` | `str` or `dex` or `con` or `int` or `wis` or `cha` | **yes** |  |
 
 #### `abilityBonus`
 
@@ -1501,13 +1510,13 @@ Gives the character a trait: another entry (kind `trait` or `feature`) with its 
 
 #### `choice`
 
-The person picks `choose` of the options in `from`. `grants` says what each pick is: `proficiency` (options are `category:target`, such as `skill:arcana`), `language` (language slugs, or no `from` to offer every language but those of type `secret` and `monster`), `spell` (entry ids, or no `from` to open the whole list through `spellLevel`, `spellUpTo`, `spellClass` and `ritual`), `trait` (entry ids), `abilityBonus` (ability ids, `value` each), `expertise` (skill slugs), `feat` (entry ids; an empty `from` offers every feat), `mastery` (weapon items) and `size` (creature sizes). A spell pick can be cast without a slot with `free` (`rest` says which rest) or `atWill`. `chooseBy` replaces the fixed `choose` by a column of the class table.
+The person picks `choose` of the options in `from`. `grants` says what each pick is: `proficiency` (options are `category:target`, such as `skill:arcana`), `language` (language slugs, or no `from` to offer every language but those of type `secret` and `monster`), `spell` (entry ids, or no `from` to open the whole list through `spellLevel`, `spellUpTo`, `spellClass` and `ritual`), `trait` (entry ids), `abilityBonus` (ability ids, `value` each), `expertise` (skill slugs), `feat` (entry ids; an empty `from` offers every feat), `mastery` (weapon items), `size` (creature sizes) and `spellAbility` (ability ids: the ability the spells of the entry are cast with). A spell pick can be cast without a slot with `free` (`rest` says which rest) or `atWill`. `chooseBy` replaces the fixed `choose` by a column of the class table.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `id` | text | **yes** |  |
 | `choose` | number (integer, min 1) | **yes** |  |
-| `grants` | `proficiency` or `language` or `spell` or `trait` or `abilityBonus` or `expertise` or `feat` or `mastery` or `size` | **yes** |  |
+| `grants` | `proficiency` or `language` or `spell` or `trait` or `abilityBonus` or `expertise` or `feat` or `mastery` or `size` or `spellAbility` | **yes** |  |
 | `from` | list of text | **yes** |  |
 | `value` | number | no |  |
 | `free` | boolean | no |  |
@@ -2080,15 +2089,16 @@ criminal, sage, soldier
 
 #### `feat`
 
-0 in the 2014 rules, 17 in the 2024 rules.
+0 in the 2014 rules, 20 in the 2024 rules.
 
-Only the 2024 rules (`srd52`) (17):
+Only the 2024 rules (`srd52`) (20):
 
 ```text
 ability-score-improvement, alert, archery, boon-of-combat-prowess, boon-of-dimensional-travel,
 boon-of-fate, boon-of-irresistible-offense, boon-of-spell-recall, boon-of-the-night-spirit,
-boon-of-truesight, defense, grappler, great-weapon-fighting, magic-initiate, savage-attacker,
-skilled, two-weapon-fighting
+boon-of-truesight, defense, grappler, great-weapon-fighting, magic-initiate,
+magic-initiate-cleric, magic-initiate-druid, magic-initiate-wizard, savage-attacker, skilled,
+two-weapon-fighting
 ```
 
 #### `spell`

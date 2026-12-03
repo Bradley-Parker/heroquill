@@ -382,6 +382,14 @@ export const ACTIVATION: Record<string, "action" | "bonus" | "reaction"> = {
 
 // ---- Species. The database has the text of the traits, not what they do; these are written from the book.
 const PB_LONG: Effect = { type: "uses", term: { of: "proficiency" }, recharge: "long" };
+/** "Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait". */
+const CAST_WITH: Effect = {
+  type: "choice",
+  id: "spellcasting-ability",
+  choose: 1,
+  grants: "spellAbility",
+  from: ["int", "wis", "cha"],
+};
 const spellOf = (slug: string, minLevel?: number): Effect => ({
   type: "grantSpell",
   spell: `srd52:spell/${slug}`,
@@ -443,25 +451,29 @@ export const SUBSPECIES_EFFECTS: Record<string, Effect[]> = {
     spellOf("dancing-lights"),
     spellOf("faerie-fire", 3),
     spellOf("darkness", 5),
+    CAST_WITH,
   ],
   "elven-lineage-high-elf": [
     spellOf("prestidigitation"),
     spellOf("detect-magic", 3),
     spellOf("misty-step", 5),
+    CAST_WITH,
   ],
   "elven-lineage-wood-elf": [
     { type: "modifier", target: "speed", value: 5 },
     spellOf("druidcraft"),
     spellOf("longstrider", 3),
     spellOf("pass-without-trace", 5),
+    CAST_WITH,
   ],
   // Speak with Animals: a number of times equal to the proficiency bonus, between long rests.
   "gnomish-lineage-forest-gnome": [
     spellOf("minor-illusion"),
     spellOf("speak-with-animals"),
     PB_LONG,
+    CAST_WITH,
   ],
-  "gnomish-lineage-rock-gnome": [spellOf("mending"), spellOf("prestidigitation")],
+  "gnomish-lineage-rock-gnome": [spellOf("mending"), spellOf("prestidigitation"), CAST_WITH],
   "giant-ancestry-clouds-jaunt": [PB_LONG],
   "giant-ancestry-fires-burn": [PB_LONG],
   "giant-ancestry-frosts-chill": [PB_LONG],
@@ -473,18 +485,21 @@ export const SUBSPECIES_EFFECTS: Record<string, Effect[]> = {
     spellOf("poison-spray"),
     spellOf("ray-of-sickness", 3),
     spellOf("hold-person", 5),
+    CAST_WITH,
   ],
   "fiendish-legacy-chthonic": [
     resists("necrotic"),
     spellOf("chill-touch"),
     spellOf("false-life", 3),
     spellOf("ray-of-enfeeblement", 5),
+    CAST_WITH,
   ],
   "fiendish-legacy-infernal": [
     resists("fire"),
     spellOf("fire-bolt"),
     spellOf("hellish-rebuke", 3),
     spellOf("darkness", 5),
+    CAST_WITH,
   ],
 };
 

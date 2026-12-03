@@ -3068,5 +3068,6 @@
   "featureValue.hp": "Hit Points",
   "featureValue.tempHp": "Temporary Hit Points",
   "featureValue.dice": "Dice",
-  "featureValue.damage": "Damage"
+  "featureValue.damage": "Damage",
+  "choice.kind.spellAbility": "Spellcasting ability"
 }

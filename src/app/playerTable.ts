@@ -102,7 +102,8 @@ export function currentCard(): PlayerCard | undefined {
   const play = character.value.play;
   const shape = beastPool(play);
   const beastAc = beastArmorClass(c, play);
-  const caster = s.spellcasters[0];
+  // A class that casts, or else a feat or trait that gives spells with an ability of its own (Magic Initiate).
+  const caster = s.spellcasters[0] ?? s.grantedCasting[0];
   const passive = (slug: string) => {
     const skill = s.skills.find((k) => k.id === `${character.value.ruleset}:skill/${slug}`);
     return skill ? 10 + skill.bonus : undefined;

@@ -76,6 +76,11 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
   trait: meta("structure", "guided", "Gives a trait: a named text, with its own effects."),
   choice: meta("structure", "guided", "The person picks among options."),
   flag: meta("structure", "advanced", "A name other rules can ask for."),
+  spellAbility: meta(
+    "magic",
+    "advanced",
+    "The ability the spells of this entry are cast with, where no class casts them.",
+  ),
   when: meta("structure", "advanced", "Effects that hold only while a requirement does."),
 };
 

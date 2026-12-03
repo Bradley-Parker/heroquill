@@ -3068,5 +3068,6 @@
   "featureValue.hp": "Puntos de golpe",
   "featureValue.tempHp": "Puntos de golpe temporales",
   "featureValue.dice": "Dados",
-  "featureValue.damage": "Daño"
+  "featureValue.damage": "Daño",
+  "choice.kind.spellAbility": "Característica de lanzamiento"
 }

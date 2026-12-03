@@ -3068,5 +3068,6 @@
   "featureValue.hp": "Points de vie",
   "featureValue.tempHp": "Points de vie temporaires",
   "featureValue.dice": "Dés",
-  "featureValue.damage": "Dégâts"
+  "featureValue.damage": "Dégâts",
+  "choice.kind.spellAbility": "Caractéristique d'incantation"
 }

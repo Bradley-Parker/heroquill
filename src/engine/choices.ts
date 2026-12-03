@@ -79,9 +79,12 @@ function renumbered(picked: string, options: string[]): string | undefined {
  */
 function optionsOf(index: PackIndex, choice: ChoiceEffect, ruleset?: string): string[] {
   if (choice.from.length > 0) return choice.from;
+  // A version of a feat that something else gives (Magic Initiate (Wizard) of the Sage) is not offered on its own.
   if (choice.grants === "feat")
     return [...index.values()]
-      .filter((e) => e.kind === "feat" && (!ruleset || inRuleset(e.id, ruleset)))
+      .filter(
+        (e) => e.kind === "feat" && !e.data.variantOf && (!ruleset || inRuleset(e.id, ruleset)),
+      )
       .map((e) => e.id);
   if (
     choice.grants === "spell" &&
@@ -152,6 +155,8 @@ function grantEffect(choice: ChoiceEffect, option: string): Effect {
       return { type: "weaponMastery", item: option };
     case "size":
       return { type: "size", size: option as CreatureSize };
+    case "spellAbility":
+      return { type: "spellAbility", ability: option as Ability };
   }
 }
 

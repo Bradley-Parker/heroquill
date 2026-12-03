@@ -112,6 +112,12 @@ export const PlainEffectSchema = v.variant("type", [
    * being an entry of its own. Entries themselves are held by their id.
    */
   v.object({ type: v.literal("flag"), id: v.string() }),
+  /**
+   * The ability that the spells of this entry (its `grantSpell` effects and spell choices) are cast with, where
+   * no class of the character casts them: a feat or a species trait that says "Intelligence, Wisdom, or Charisma
+   * is your spellcasting ability for these spells" gives it through a `spellAbility` choice.
+   */
+  v.object({ type: v.literal("spellAbility"), ability: AbilitySchema }),
   v.object({
     type: v.literal("abilityBonus"),
     ability: AbilitySchema,
@@ -147,6 +153,7 @@ export const PlainEffectSchema = v.variant("type", [
       "feat",
       "mastery",
       "size",
+      "spellAbility",
     ]),
     from: v.array(v.string()),
     /** Bonus applied per pick when `grants` is `abilityBonus`. */

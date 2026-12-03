@@ -529,6 +529,9 @@ export const DATA_FIELDS: Record<EntryKind, FieldSpec[]> = {
     field("requires", text),
     field("requirements", text),
     field("featureNamed", json),
+    field("variantOf", ref("feat"), {
+      doc: "The feat this is one version of (Magic Initiate (Wizard)): something else gives it, so no list of feats offers it alone, and the feat it opens is listed as it.",
+    }),
   ],
   option: [
     field("replaces", refs("feature", "trait", "option"), {

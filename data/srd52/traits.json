@@ -632,6 +632,17 @@
           "spell": "srd52:spell/darkness",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -655,6 +666,17 @@
           "spell": "srd52:spell/misty-step",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -683,6 +705,17 @@
           "spell": "srd52:spell/pass-without-trace",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -717,6 +750,17 @@
             "of": "proficiency"
           },
           "recharge": "long"
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -732,6 +776,17 @@
         {
           "type": "grantSpell",
           "spell": "srd52:spell/prestidigitation"
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -1004,6 +1059,17 @@
           "spell": "srd52:spell/hold-person",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -1032,6 +1098,17 @@
           "spell": "srd52:spell/ray-of-enfeeblement",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -1060,6 +1137,17 @@
           "spell": "srd52:spell/darkness",
           "minLevel": 5,
           "free": true
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "data": {}
@@ -1681,84 +1769,6 @@
       "data": {
         "class": "srd52:class/druid"
       }
-    },
-    {
-      "id": "srd52:trait/magic-initiate-cleric",
-      "kind": "trait",
-      "effects": [
-        {
-          "type": "choice",
-          "id": "cantrips",
-          "choose": 2,
-          "grants": "spell",
-          "from": [],
-          "spellLevel": 0,
-          "spellClass": "srd52:class/cleric"
-        },
-        {
-          "type": "choice",
-          "id": "level-1-spell",
-          "choose": 1,
-          "grants": "spell",
-          "from": [],
-          "free": true,
-          "spellLevel": 1,
-          "spellClass": "srd52:class/cleric"
-        }
-      ],
-      "data": {}
-    },
-    {
-      "id": "srd52:trait/magic-initiate-druid",
-      "kind": "trait",
-      "effects": [
-        {
-          "type": "choice",
-          "id": "cantrips",
-          "choose": 2,
-          "grants": "spell",
-          "from": [],
-          "spellLevel": 0,
-          "spellClass": "srd52:class/druid"
-        },
-        {
-          "type": "choice",
-          "id": "level-1-spell",
-          "choose": 1,
-          "grants": "spell",
-          "from": [],
-          "free": true,
-          "spellLevel": 1,
-          "spellClass": "srd52:class/druid"
-        }
-      ],
-      "data": {}
-    },
-    {
-      "id": "srd52:trait/magic-initiate-wizard",
-      "kind": "trait",
-      "effects": [
-        {
-          "type": "choice",
-          "id": "cantrips",
-          "choose": 2,
-          "grants": "spell",
-          "from": [],
-          "spellLevel": 0,
-          "spellClass": "srd52:class/wizard"
-        },
-        {
-          "type": "choice",
-          "id": "level-1-spell",
-          "choose": 1,
-          "grants": "spell",
-          "from": [],
-          "free": true,
-          "spellLevel": 1,
-          "spellClass": "srd52:class/wizard"
-        }
-      ],
-      "data": {}
     }
   ]
 }

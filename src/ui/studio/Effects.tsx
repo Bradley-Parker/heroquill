@@ -126,6 +126,7 @@ function choiceOptions(grants: string): { id: string; label: string }[] | undefi
     case "trait":
       return entriesOfKind("trait");
     case "abilityBonus":
+    case "spellAbility":
       return ABILITIES.map((id) => ({ id, label: optionLabel(id) }));
     default:
       return undefined;

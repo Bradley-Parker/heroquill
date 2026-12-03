@@ -27,25 +27,139 @@
       "kind": "feat",
       "effects": [
         {
-          "type": "when",
-          "requires": "!magic-initiate-list-given",
-          "effects": [
-            {
-              "type": "choice",
-              "id": "spell-list",
-              "choose": 1,
-              "grants": "trait",
-              "from": [
-                "srd52:trait/magic-initiate-cleric",
-                "srd52:trait/magic-initiate-druid",
-                "srd52:trait/magic-initiate-wizard"
-              ]
-            }
+          "type": "choice",
+          "id": "spell-list",
+          "choose": 1,
+          "grants": "trait",
+          "from": [
+            "srd52:feat/magic-initiate-cleric",
+            "srd52:feat/magic-initiate-druid",
+            "srd52:feat/magic-initiate-wizard"
           ]
         }
       ],
       "data": {
         "category": "origin"
+      }
+    },
+    {
+      "id": "srd52:feat/magic-initiate-cleric",
+      "kind": "feat",
+      "effects": [
+        {
+          "type": "choice",
+          "id": "cantrips",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 0,
+          "spellClass": "srd52:class/cleric"
+        },
+        {
+          "type": "choice",
+          "id": "level-1-spell",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 1,
+          "spellClass": "srd52:class/cleric"
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
+        }
+      ],
+      "data": {
+        "category": "origin",
+        "variantOf": "srd52:feat/magic-initiate"
+      }
+    },
+    {
+      "id": "srd52:feat/magic-initiate-druid",
+      "kind": "feat",
+      "effects": [
+        {
+          "type": "choice",
+          "id": "cantrips",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 0,
+          "spellClass": "srd52:class/druid"
+        },
+        {
+          "type": "choice",
+          "id": "level-1-spell",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 1,
+          "spellClass": "srd52:class/druid"
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
+        }
+      ],
+      "data": {
+        "category": "origin",
+        "variantOf": "srd52:feat/magic-initiate"
+      }
+    },
+    {
+      "id": "srd52:feat/magic-initiate-wizard",
+      "kind": "feat",
+      "effects": [
+        {
+          "type": "choice",
+          "id": "cantrips",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 0,
+          "spellClass": "srd52:class/wizard"
+        },
+        {
+          "type": "choice",
+          "id": "level-1-spell",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 1,
+          "spellClass": "srd52:class/wizard"
+        },
+        {
+          "type": "choice",
+          "id": "spellcasting-ability",
+          "choose": 1,
+          "grants": "spellAbility",
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
+        }
+      ],
+      "data": {
+        "category": "origin",
+        "variantOf": "srd52:feat/magic-initiate"
       }
     },
     {

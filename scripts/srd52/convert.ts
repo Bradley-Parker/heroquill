@@ -296,21 +296,8 @@ function convertFeats(raw: RawSource, table: Map<string, string>): Converted {
         grants: "proficiency",
         from: skillsAndTools,
       });
-    // Magic Initiate: the person picks the list, unless a background already named it (Sage: Wizard).
-    if (f.index === "magic-initiate")
-      effects.push({
-        type: "when",
-        requires: `!${MAGIC_INITIATE_GIVEN}`,
-        effects: [
-          {
-            type: "choice",
-            id: "spell-list",
-            choose: 1,
-            grants: "trait",
-            from: MAGIC_INITIATE_LISTS.map((list) => id("trait", `magic-initiate-${list}`)),
-          },
-        ],
-      });
+    // Magic Initiate: the person picks the list, which is a feat of its own (see `magicInitiateVariants`).
+    if (f.index === "magic-initiate") effects.push(magicInitiateListChoice());
     entries.push({
       id: id("feat", f.index),
       kind: "feat",
@@ -325,29 +312,47 @@ function convertFeats(raw: RawSource, table: Map<string, string>): Converted {
     });
     strings[`${f.index}.name`] = f.name;
     strings[`${f.index}.desc`] = text(f.description);
+    if (f.index === "magic-initiate") {
+      const variants = magicInitiateVariants(text(f.description));
+      entries.push(...variants.entries);
+      Object.assign(strings, variants.strings);
+    }
   }
   return { entries, strings };
 }
 
-/** The spell lists Magic Initiate offers, and the flag of a background that names one of them. */
+/** The spell lists Magic Initiate offers. */
 const MAGIC_INITIATE_LISTS = ["cleric", "druid", "wizard"] as const;
-const MAGIC_INITIATE_GIVEN = "magic-initiate-list-given";
 const LIST_NAMES: Record<string, string> = { cleric: "Cleric", druid: "Druid", wizard: "Wizard" };
+const magicInitiateOf = (list: string) => id("feat", `magic-initiate-${list}`);
+
+/** The pick of a list of Magic Initiate, where nothing names one (the feat taken with Versatile, an invocation). */
+function magicInitiateListChoice(): Effect {
+  return {
+    type: "choice",
+    id: "spell-list",
+    choose: 1,
+    grants: "trait",
+    from: MAGIC_INITIATE_LISTS.map(magicInitiateOf),
+  };
+}
 
 /**
- * One trait for each list of Magic Initiate: two cantrips and one level 1 spell of that list. The level 1 spell
- * is always prepared and is cast once without a slot between long rests (`free`); slots can cast it too. Each
- * choice is stored under the trait's id, so two lists taken apart never share their picks.
+ * Magic Initiate of one list, a feat of its own (`variantOf` the feat, so no list of feats offers it alone): two
+ * cantrips and one level 1 spell of that list, and the ability they are cast with (Intelligence, Wisdom or
+ * Charisma). The level 1 spell is always prepared and is cast once without a slot between long rests (`free`);
+ * slots can cast it too. A background that names the list (Sage: Wizard) gives this feat; the feat can be taken
+ * again with another list, and each list keeps its picks under its own id.
  */
-function convertMagicInitiateLists(): Converted {
+function magicInitiateVariants(desc: string): Converted {
   const entries: Entry[] = [];
   const strings: Strings = {};
   for (const list of MAGIC_INITIATE_LISTS) {
     const slug = `magic-initiate-${list}`;
     const spellClass = id("class", list);
     entries.push({
-      id: id("trait", slug),
-      kind: "trait",
+      id: magicInitiateOf(list),
+      kind: "feat",
       effects: [
         {
           type: "choice",
@@ -368,10 +373,18 @@ function convertMagicInitiateLists(): Converted {
           spellClass,
           free: true,
         },
+        {
+          type: "choice",
+          id: "spellcasting-ability",
+          choose: 1,
+          grants: "spellAbility",
+          from: ["int", "wis", "cha"],
+        },
       ],
-      data: {},
+      data: { category: "origin", variantOf: id("feat", "magic-initiate") },
     });
     strings[`${slug}.name`] = `Magic Initiate (${LIST_NAMES[list]})`;
+    strings[`${slug}.desc`] = desc;
   }
   return { entries, strings };
 }
@@ -561,17 +574,16 @@ function convertBackgrounds(
     );
     traits.strings[`${split}.name`] = "+2 to one ability, +1 to another";
     traits.strings[`${spread}.name`] = "+1 to each of the three abilities";
-    effects.push({ type: "trait", id: id("feat", b.feat.index) });
-    // A feat with a list in brackets, "Magic Initiate (Wizard)": that list is given, and the feat asks for none.
+    // A feat with a list in brackets, "Magic Initiate (Wizard)", is the feat of that list.
     const list = String(b.feat.note ?? "").toLowerCase();
-    if (b.feat.index === "magic-initiate") {
-      if (!(MAGIC_INITIATE_LISTS as readonly string[]).includes(list))
-        throw new Error(`The background ${b.index} names no list of Magic Initiate`);
-      effects.push(
-        { type: "trait", id: id("trait", `magic-initiate-${list}`) },
-        { type: "flag", id: MAGIC_INITIATE_GIVEN },
-      );
-    }
+    if (
+      b.feat.index === "magic-initiate" &&
+      !(MAGIC_INITIATE_LISTS as readonly string[]).includes(list)
+    )
+      throw new Error(`The background ${b.index} names no list of Magic Initiate`);
+    const feat =
+      b.feat.index === "magic-initiate" ? magicInitiateOf(list) : id("feat", b.feat.index);
+    effects.push({ type: "trait", id: feat });
     effects.push({
       type: "choice",
       id: "ability-increase",
@@ -585,7 +597,7 @@ function convertBackgrounds(
       effects,
       data: {
         abilityScores: (b.ability_scores as Raw[]).map((a) => a.index),
-        feat: id("feat", b.feat.index),
+        feat,
         startingChoices: startingChoices(b.equipment_options),
       },
     });
@@ -690,8 +702,11 @@ function addOptionFeatures(raw: RawSource, classIndex: string, features: Convert
       } else if (f.index === "invocation-lessons-of-the-first-ones") {
         // A different Origin feat each time.
         for (const feat of (raw.feats as Raw[]).filter((x) => x.type === "origin")) {
+          // Magic Initiate asks here for its list, so it can be another list than the one a background gave.
           add(`${f.index}-${feat.index}`, f, `${name} (${feat.name})`, prerequisites, [
-            { type: "trait", id: id("feat", feat.index) },
+            feat.index === "magic-initiate"
+              ? magicInitiateListChoice()
+              : { type: "trait", id: id("feat", feat.index) },
           ]);
         }
       } else {
@@ -1556,7 +1571,7 @@ export function convertAll(raw: RawSource): Record<string, Converted> {
     feat: convertFeats(raw, table),
     background: backgroundPart.backgrounds,
     species,
-    trait: merge(traits, backgroundPart.traits, choiceTraits.traits, convertMagicInitiateLists()),
+    trait: merge(traits, backgroundPart.traits, choiceTraits.traits),
     class: classPart.classes,
     subclass: subclassPart.subclasses,
     feature: merge(classPart.features, subclassPart.features),

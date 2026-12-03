@@ -30,6 +30,7 @@ import {
   startConcentration,
 } from "../../engine/play";
 import { type SpellRollData, spellRolls } from "../../engine/spellRolls";
+import type { SpellLists } from "../../engine/spells";
 import { signed, ui } from "../../i18n/ui";
 import { reserveName } from "../reserveName";
 import { damageLabel } from "../rules/ActionButtons";
@@ -125,6 +126,16 @@ function ConcentrationBanner({ spell }: { spell: string }) {
   );
 }
 
+/** Whether a class has the spell among its own: a cantrip, a spell known or prepared, or one always prepared. */
+function classHas(lists: SpellLists, id: string): boolean {
+  return (
+    (lists.cantrips?.chosen.includes(id) ?? false) ||
+    (lists.known?.chosen.includes(id) ?? false) ||
+    (lists.prepared?.chosen.includes(id) ?? false) ||
+    lists.alwaysPrepared.includes(id)
+  );
+}
+
 /** One spell: its name (tap for the text), what it is, and the buttons to cast it and roll it. */
 function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
   const c = content.value;
@@ -139,8 +150,16 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
     pointCost?: number;
   };
   const name = c.name(id);
-  const caster = s.spellcasters.find((x) => data.classes?.includes(x.classId)) ?? s.spellcasters[0];
-  const modifier = caster ? s.abilities[caster.ability].modifier : 0;
+  // A spell that a feat or a trait gives with its own ability (Magic Initiate) is cast with that ability, unless
+  // a class of the character has it among its own spells.
+  const granted = s.grantedCasting.find((g) => g.spell === id);
+  const ownedByClass = s.spellcasters.some((x) => classHas(x.lists, id));
+  const caster =
+    granted && !ownedByClass
+      ? undefined
+      : (s.spellcasters.find((x) => data.classes?.includes(x.classId)) ?? s.spellcasters[0]);
+  const castBy = caster ?? granted;
+  const modifier = castBy ? s.abilities[castBy.ability].modifier : 0;
 
   // A class without slots pays for its spells from a reserve of points, up to a limit for each spell.
   const reserveCounter = caster?.reserve
@@ -327,14 +346,14 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
               {ui("play.castRitual")}
             </button>
           )}
-          {rolls.attack && caster && (
+          {rolls.attack && castBy && (
             <button
               type="button"
               class="card-btn card-roll card-attack"
               onClick={() => {
                 const roll = rollCheck(
                   `${name} - ${ui("play.spellAttack")}`,
-                  caster.attackBonus,
+                  castBy.attackBonus,
                   undefined,
                   undefined,
                   "attack",
@@ -344,7 +363,7 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
             >
               <ChecksIcon />
               <span>{ui("play.spellAttack")}</span>
-              <b>{signed(caster.attackBonus)}</b>
+              <b>{signed(castBy.attackBonus)}</b>
             </button>
           )}
           {rolls.damage.map((part) => {
@@ -402,11 +421,11 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
               <span>{ui("play.spellHealSelf", { n: rolls.selfHeal })}</span>
             </button>
           )}
-          {rolls.save && caster && (
+          {rolls.save && castBy && (
             <span class="spell-save">
               <SaveIcon />
               {ui("play.spellSave", {
-                dc: caster.saveDc,
+                dc: castBy.saveDc,
                 ability: c.name(`${character.value.ruleset}:ability/${rolls.save}`),
               })}
             </span>

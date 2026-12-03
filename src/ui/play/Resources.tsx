@@ -2,7 +2,7 @@ import { changePlay } from "../../app/play";
 import { character, content, sheet, updateCharacter } from "../../app/store";
 import { pactLeft, setPactUsed, setSlotsUsed, slotsLeft } from "../../engine/play";
 import { type UiKey, ui } from "../../i18n/ui";
-import { SpellcastingStats } from "../sheet/SpellcastingPanel";
+import { SpellcastingStats, castsSpells } from "../sheet/SpellcastingPanel";
 import { Panel } from "../sheet/parts";
 import { shownFeatures } from "./Features";
 import { FlexibleCasting } from "./FlexibleCasting";
@@ -13,16 +13,17 @@ import { ResourcesIcon } from "./icons";
 export function Slots() {
   const s = sheet.value;
   const play = character.value.play;
-  if (!s || s.spellcasters.length === 0) return null;
+  if (!s || !castsSpells(s)) return null;
   const levels = s.spellSlots
     .map((total, i) => ({ level: i + 1, total }))
     .filter((x) => x.total > 0);
+  const hasSlots = levels.length > 0 || s.pactSlots !== undefined;
 
   return (
     <Panel title={ui("sheet.spellcasting")}>
       <SpellcastingStats s={s} />
-      <h4>{ui("play.slots")}</h4>
-      <p class="muted">{ui("play.slotsHint")}</p>
+      {hasSlots && <h4>{ui("play.slots")}</h4>}
+      {hasSlots && <p class="muted">{ui("play.slotsHint")}</p>}
       <ul class="plain slots-play">
         {levels.map(({ level, total }) => {
           const left = slotsLeft(play, level, total);

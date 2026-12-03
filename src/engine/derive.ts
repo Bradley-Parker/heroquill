@@ -13,7 +13,7 @@ import { abilityModifier } from "./abilities";
 import { inBeastShape, withBeastChecks } from "./beastForm";
 import type { Character, ExtraDefense } from "./character";
 import { type ChecksResult, deriveChecks, halfBonus } from "./checks";
-import { type PendingChoice, collectEffects } from "./choices";
+import { type PendingChoice, type SourcedEffect, collectEffects } from "./choices";
 import { customResources } from "./custom";
 import { handReductions } from "./damageReduction";
 import { type EquipmentResult, deriveEquipment, proficiencyKeys } from "./equipment";
@@ -76,6 +76,72 @@ export interface SpellcastingResult {
   spellLimit?: number;
   /** What the class may pick and what is picked. */
   lists: SpellLists;
+}
+
+/**
+ * The casting of the granted spells whose entry names an ability (`spellAbility`): 8 + proficiency + the modifier
+ * for the DC, proficiency + the modifier to hit, plus the bonuses of items and features. A spell given by two such
+ * entries takes the better ability.
+ */
+function grantedCastingOf(
+  sourced: readonly SourcedEffect[],
+  levelOf: (source: string) => number,
+  abilities: Record<Ability, AbilityResult>,
+  proficiencyBonus: number,
+  bonus: { attack: number; dc: number },
+): GrantedCasting[] {
+  const abilityOf = new Map<string, Ability>();
+  // An ability a pack wrote wrong in a choice (`intelligence`) is left out rather than breaking the sheet.
+  for (const { effect, source } of sourced)
+    if (effect.type === "spellAbility" && effect.ability in abilities && !abilityOf.has(source))
+      abilityOf.set(source, effect.ability);
+  const found = new Map<string, GrantedCasting>();
+  for (const { effect, source } of sourced) {
+    if (effect.type !== "grantSpell") continue;
+    if (effect.minLevel !== undefined && levelOf(source) < effect.minLevel) continue;
+    const ability = abilityOf.get(source);
+    if (!ability) continue;
+    const modifier = abilities[ability].modifier;
+    const before = found.get(effect.spell);
+    if (before && abilities[before.ability].modifier >= modifier) continue;
+    found.set(effect.spell, {
+      spell: effect.spell,
+      source,
+      ability,
+      saveDc: 8 + proficiencyBonus + modifier + bonus.dc,
+      attackBonus: proficiencyBonus + modifier + bonus.attack,
+    });
+  }
+  return [...found.values()];
+}
+
+/**
+ * The feats less those that a version of them stands for: Magic Initiate, taken with Versatile, is listed as the
+ * Magic Initiate (Cleric) picked for it, not twice.
+ */
+function withoutOpenedFeats(
+  feats: string[],
+  index: PackIndex,
+  sourced: readonly SourcedEffect[],
+): string[] {
+  // Only a version that the feat's own choice gave stands for it: a Sage's Magic Initiate (Wizard) does not hide
+  // the Magic Initiate that Versatile gave while its list is still to pick.
+  const opened = new Set(
+    sourced.flatMap(({ effect, source }) =>
+      effect.type === "trait" && index.get(effect.id)?.data.variantOf === source ? [source] : [],
+    ),
+  );
+  return feats.filter((id) => !opened.has(id));
+}
+
+/** How one granted spell is cast: the ability of the entry that gives it, and the numbers that come of it. */
+export interface GrantedCasting {
+  spell: string;
+  /** The entry that gives the spell and names the ability. */
+  source: string;
+  ability: Ability;
+  saveDc: number;
+  attackBonus: number;
 }
 
 export interface DerivedSheet extends EquipmentResult, ChecksResult {
@@ -150,6 +216,12 @@ export interface DerivedSheet extends EquipmentResult, ChecksResult {
   choices: PendingChoice[];
   /** Spells granted outright or by a choice (e.g. a High Elf cantrip). */
   grantedSpells: string[];
+  /**
+   * The ability, save DC and attack bonus of granted spells whose entry names their ability (`spellAbility`: the
+   * one picked for Magic Initiate or an elven lineage), one for each spell; the bonuses to spell attacks and DCs
+   * of items and features are in.
+   */
+  grantedCasting: GrantedCasting[];
   /** The granted spells that can be cast as often as wanted without a slot (an invocation): cantrips in all but their level. */
   atWillSpells: string[];
   /** The weapons (items) whose mastery property the character can use. */
@@ -950,6 +1022,10 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
         ),
       ),
     ],
+    grantedCasting: grantedCastingOf(sourced, levelOf, abilities, proficiencyBonus, {
+      attack: total(spellAttackMods),
+      dc: total(spellDcMods),
+    }),
     held: [...heldNow],
     weaponMasteries: [
       ...new Set(
@@ -991,9 +1067,11 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
           ]
         : [],
     ),
-    feats: [
-      ...new Set([...chosen.filter((e) => e.kind === "feat").map((e) => e.id), ...givenFeats]),
-    ],
+    feats: withoutOpenedFeats(
+      [...new Set([...chosen.filter((e) => e.kind === "feat").map((e) => e.id), ...givenFeats])],
+      index,
+      sourced,
+    ),
     asi: { available: asiAvailable, used: asiUsed },
     warnings,
   };
