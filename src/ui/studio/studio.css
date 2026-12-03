@@ -1665,14 +1665,15 @@
   .studio-menu-panel .studio-picker-list {
     max-height: none;
   }
+}
 
-  /*
-   * The cut corners of the studio's frame are a clip-path, and a clip-path also cuts what is fixed inside
-   * it: the full-screen list started under the header. While a list is open the frame is not cut.
-   */
-  :root[data-style] .card.studio:has(.studio-picker) {
-    clip-path: none;
-  }
+/*
+ * The cut corners of a frame are a clip-path, and a clip-path also cuts what hangs out of it: the
+ * full-screen list of a phone started under the header, and the list of a wide screen was cut at the
+ * bottom of its card. While a list is open the frames around it are not cut.
+ */
+:root[data-style] .card:has(.studio-picker) {
+  clip-path: none;
 }
 
 .studio-picker-list button {
@@ -2467,4 +2468,15 @@
 .studio-union > .studio-field,
 .studio-union > .studio-helped {
   margin-bottom: 0;
+}
+
+/*
+ * The button of a long menu keeps its own padding (the room for the arrow) and its own case: the rules of
+ * `.studio button` and of the style's buttons are more specific than the first block above, and they put
+ * the name under the arrow and in capitals.
+ */
+:root[data-style] .studio .studio-select-button {
+  padding-inline: 0.6rem 2rem;
+  text-transform: none;
+  letter-spacing: 0;
 }
