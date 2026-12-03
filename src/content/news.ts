@@ -23,6 +23,28 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.44.2",
+    date: "2026-12-03",
+    notes: [
+      {
+        kind: "fix",
+        en: "In the homebrew editor the menu of a long list, such as the feat of a background, is no longer cut off by the frame when it opens on a computer.",
+        it: "Nell'editor homebrew il menu di una lista lunga, come il talento di un background, non viene più tagliato dalla cornice quando si apre sul computer.",
+        fr: "Dans l'éditeur homebrew, le menu d'une longue liste, comme le don d'un historique, n'est plus coupé par le cadre quand il s'ouvre sur ordinateur.",
+        de: "Im Homebrew-Editor wird das Menü einer langen Liste, etwa das Talent eines Hintergrunds, am Computer nicht mehr vom Rahmen abgeschnitten.",
+        es: "En el editor homebrew, el menú de una lista larga, como la dote de un trasfondo, ya no lo corta el marco al abrirse en el ordenador.",
+      },
+      {
+        kind: "fix",
+        en: "In the homebrew editor the name picked in a search menu no longer runs under the arrow and is no longer written in capitals.",
+        it: "Nell'editor homebrew il nome scelto in un menu a ricerca non finisce più sotto la freccia e non è più scritto in maiuscolo.",
+        fr: "Dans l'éditeur homebrew, le nom choisi dans un menu de recherche ne passe plus sous la flèche et n'est plus écrit en capitales.",
+        de: "Im Homebrew-Editor läuft der in einem Suchmenü gewählte Name nicht mehr unter den Pfeil und steht nicht mehr in Großbuchstaben.",
+        es: "En el editor homebrew, el nombre elegido en un menú de búsqueda ya no queda bajo la flecha ni se escribe en mayúsculas.",
+      },
+    ],
+  },
+  {
     version: "1.44.1",
     date: "2026-12-03",
     notes: [
