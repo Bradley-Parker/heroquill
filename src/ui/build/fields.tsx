@@ -25,11 +25,15 @@ export function entriesOfKind(kind: string, parent?: string) {
           e.parent === parent ||
           (kind === "subclass" && subclassOf(e, parent)),
       )
-      // A subclass written for the 2014 class and offered on the 2024 one says so.
+      // A subclass written for the 2014 class and offered on the 2024 one says so; one from a 2024 book (Aurora
+      // ties it to the 2014 class too, like every book) does not.
       .map((e) => ({
         id: e.id,
         label:
-          kind === "subclass" && parent !== undefined && e.parent !== parent
+          kind === "subclass" &&
+          parent !== undefined &&
+          e.parent !== parent &&
+          !fromBookOf2024(e.id)
             ? `${c.name(e.id)} (2014)`
             : c.name(e.id),
       }))
@@ -43,8 +47,15 @@ export function entriesOfKind(kind: string, parent?: string) {
   );
 }
 
-/** The book an imported entry comes from, or the pack that holds it. */
+/** Whether an imported entry comes from a book of the 2024 rules ("Player’s Handbook (2024)"), as its pack records. */
+function fromBookOf2024(id: string): boolean {
+  const record = userPacks.value.find((p) => p.id === id.split(":")[0]);
+  return /\(202[45]\)/.test(record?.books?.[id] ?? "");
+}
+
+/** The book an imported entry comes from, or the pack that holds it ("SRD" for the app's own rules). */
 function bookOf(id: string): string {
+  if (/^srd\d+:/.test(id)) return "SRD";
   const record = userPacks.value.find((p) => p.id === id.split(":")[0]);
   return record?.books?.[id] ?? record?.name ?? id.split(":")[0] ?? id;
 }
