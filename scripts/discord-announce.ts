@@ -22,6 +22,8 @@ const READ_MORE: Record<"it" | "en", string> = {
   it: "Tutte le novità",
   en: "Everything that changed",
 };
+const RELEASED: Record<"it" | "en", string> = { it: "Rilasciato il", en: "Released" };
+const IS_OUT: Record<"it" | "en", string> = { it: "è uscito.", en: "is out." };
 const ORDER: (NoteKind | "other")[] = ["feature", "improvement", "fix", "other"];
 
 /** `v1.44.0` or `1.44.0` -> `1.44.0`; null when it is not a version. */
@@ -45,41 +47,61 @@ export interface DiscordEmbed {
 }
 
 export interface DiscordMessage {
+  content: string;
+  /** Only the named role may be pinged by this message. */
+  allowed_mentions: { parse: never[]; roles?: string[] };
   embeds: DiscordEmbed[];
 }
 
-export function buildMessage(entry: ChangelogEntry, language = "it"): DiscordMessage {
+/** The first sentence of a note, cut at a word if it is still long: the rest is on the site. */
+export function summary(text: string, max = 230): string {
+  const first = text.trim().split(/(?<=[.!?:])\s/)[0] ?? text;
+  if (first.length <= max) return first;
+  const cut = first.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
+
+export function buildMessage(
+  entry: ChangelogEntry,
+  language = "it",
+  roleId?: string,
+): DiscordMessage {
   const lang = language === "it" ? "it" : "en";
   const groups = new Map<NoteKind | "other", string[]>();
   for (const note of entry.notes) {
     const kind = note.kind ?? "other";
     const list = groups.get(kind) ?? [];
-    list.push(pick(note, language).trim());
+    list.push(summary(pick(note, language)));
     groups.set(kind, list);
   }
   const link = `${SITE}${newsPath(language)}`;
-  const footer = `\n[${READ_MORE[lang]}](${link})`;
+  const date = new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${entry.date}T12:00:00Z`));
+  const head = `${RELEASED[lang]} ${date}. [${READ_MORE[lang]}](${link})\n\n`;
   const sections: string[] = [];
   for (const kind of ORDER) {
     const notes = groups.get(kind);
     if (notes)
       sections.push(`**${HEADINGS[lang][kind]}**\n${notes.map((n) => `• ${n}`).join("\n")}`);
   }
-  let description = sections.join("\n\n");
-  if (description.length + footer.length > MAX_DESCRIPTION) {
+  let body = sections.join("\n\n");
+  if (head.length + body.length > MAX_DESCRIPTION) {
     // Too long for Discord: cut at the end of a line and say that there is more.
-    const room = MAX_DESCRIPTION - footer.length - 4;
-    const cut = description.slice(0, room);
-    description = `${cut.slice(0, Math.max(cut.lastIndexOf("\n"), 0))}\n…`;
+    const cut = body.slice(0, MAX_DESCRIPTION - head.length - 4);
+    body = `${cut.slice(0, Math.max(cut.lastIndexOf("\n"), 0))}\n…`;
   }
+  const ping = roleId ? `<@&${roleId}> ` : "";
   return {
+    content: `${ping}Heroquill v${entry.version} ${IS_OUT[lang]}`,
+    allowed_mentions: roleId ? { parse: [], roles: [roleId] } : { parse: [] },
     embeds: [
       {
-        title: `Heroquill ${entry.version}`,
+        title: `Heroquill v${entry.version}`,
         url: link,
-        description: description + footer,
-        color: 0x8b2f2f,
-        timestamp: `${entry.date}T12:00:00.000Z`,
+        description: head + body,
+        color: 0xd9a21b,
       },
     ],
   };
@@ -99,7 +121,11 @@ async function main(): Promise<number> {
     console.error(`No entry for ${version} in the CHANGELOG of src/content/news.ts.`);
     return 1;
   }
-  const message = buildMessage(entry, process.env.DISCORD_LANG || "it");
+  const message = buildMessage(
+    entry,
+    process.env.DISCORD_LANG || "it",
+    process.env.DISCORD_ROLE_ID || undefined,
+  );
   if (dry) {
     console.log(JSON.stringify(message, null, 2));
     return 0;

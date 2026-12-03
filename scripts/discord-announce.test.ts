@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { CHANGELOG } from "../src/content/news";
-import { type DiscordEmbed, buildMessage, findEntry, versionOfTag } from "./discord-announce";
+import {
+  type DiscordEmbed,
+  buildMessage,
+  findEntry,
+  summary,
+  versionOfTag,
+} from "./discord-announce";
 
 describe("discord announcement", () => {
   it("reads a version from a tag", () => {
@@ -34,12 +40,23 @@ describe("discord announcement", () => {
       ],
     };
     const embed = buildMessage(entry, "it").embeds[0] as DiscordEmbed;
-    expect(embed.title).toBe("Heroquill 9.9.9");
+    expect(embed.title).toBe("Heroquill v9.9.9");
     expect(embed.description.length).toBeLessThanOrEqual(4096);
     expect(embed.description.indexOf("Funzionalità")).toBeLessThan(
       embed.description.indexOf("Miglioramenti"),
     );
     expect(embed.description).toContain("/it/novita/");
+    expect(embed.description).toContain("Rilasciato il 10 dicembre 2026");
+  });
+
+  it("keeps the first sentence of a note and pings only the given role", () => {
+    expect(summary("Prima frase. Seconda frase.")).toBe("Prima frase.");
+    expect(summary(`${"parola ".repeat(80)}fine`).length).toBeLessThanOrEqual(231);
+    const entry = { version: "1.0.0", date: "2026-12-10", notes: [{ en: "Hi." }] };
+    const withRole = buildMessage(entry, "it", "123");
+    expect(withRole.content).toBe("<@&123> Heroquill v1.0.0 è uscito.");
+    expect(withRole.allowed_mentions.roles).toEqual(["123"]);
+    expect(buildMessage(entry, "it").content).toBe("Heroquill v1.0.0 è uscito.");
   });
 
   it("falls back to English for a language without notes", () => {
