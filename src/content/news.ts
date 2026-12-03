@@ -23,6 +23,76 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.44.0",
+    date: "2026-12-03",
+    notes: [
+      {
+        kind: "feature",
+        en: "The Spellcasting box now shows up even for characters who cast spells thanks to a feat or a trait without being a spellcaster by class: for Magic Initiate, the elven and gnomish lineages and the fiendish legacies of 2024 you pick the spellcasting ability and then see your spell attack and spell save DC, in Play, on the Sheet and on the printed sheet.",
+        it: "Il riquadro Lancio di incantesimi ora compare anche per chi lancia incantesimi grazie a un talento o a un tratto, senza essere un incantatore di classe: per Iniziato alla magia, i lignaggi elfici e gnomeschi e i retaggi immondi del 2024 scegli la caratteristica da incantatore e da lì vedi tiro per colpire e CD dei tiri salvezza, in Gioca, nella Scheda e sul foglio stampato.",
+        fr: "L'encadré Incantation apparaît maintenant aussi pour les personnages qui lancent des sorts grâce à un don ou à un trait sans être lanceurs de sorts par leur classe : pour Initié à la magie, les lignages elfiques et gnomes et les héritages fiélons de 2024, tu choisis la caractéristique d'incantation et tu vois alors ton jet d'attaque et le DD de sauvegarde de tes sorts, dans Jouer, sur la Feuille et sur la feuille imprimée.",
+        de: "Der Kasten Zauberwirken erscheint jetzt auch für Figuren, die dank eines Talents oder eines Merkmals zaubern, ohne durch ihre Klasse Zauberwirker zu sein: Für Eingeweihter der Magie, die Abstammungen der Elfen und Gnome und das Unholdische Erbe von 2024 wählst du das Zauberattribut und siehst dann Zauberangriff und Zauber-SG, beim Spielen, auf dem Bogen und auf dem gedruckten Bogen.",
+        es: "El recuadro Lanzamiento de conjuros aparece ahora también para los personajes que lanzan conjuros gracias a una dote o a un rasgo sin ser lanzadores por su clase: para Iniciado en la magia, los linajes élficos y gnomos y los legados infernales de 2024 eliges la característica de lanzamiento y ves entonces tu ataque de conjuro y la CD de salvación, en Jugar, en la Hoja y en la hoja impresa.",
+      },
+      {
+        kind: "feature",
+        en: "Content from Aurora finally follows your character's edition: when a book has the same thing in a 2014 and a 2024 version (the Sage, Magic Initiate, the armor feats and much more), the app keeps both, a 2024 character finds the 2024 one and a 2014 character the 2014 one, and whatever you had already picked stays where it was.",
+        it: "I contenuti di Aurora rispettano finalmente l'edizione del tuo personaggio: quando un manuale ha la stessa cosa in versione 2014 e 2024 (il Sapiente, Iniziato alla magia, i talenti delle armature e molto altro), l'app le tiene entrambe, un personaggio 2024 trova quella del 2024 e uno 2014 quella del 2014, mentre ciò che hai già scelto resta al suo posto.",
+        fr: "Le contenu d'Aurora suit enfin l'édition de ton personnage : quand un livre a la même chose en version 2014 et 2024 (le Sage, Initié à la magie, les dons d'armure et bien d'autres), l'application garde les deux, un personnage 2024 trouve celle de 2024 et un personnage 2014 celle de 2014, et ce que tu avais déjà choisi reste à sa place.",
+        de: "Inhalte aus Aurora richten sich endlich nach der Edition deiner Figur: Hat ein Buch dasselbe in einer Fassung von 2014 und einer von 2024 (der Weise, Eingeweihter der Magie, die Rüstungstalente und vieles mehr), behält die App beide, eine Figur von 2024 findet die von 2024 und eine von 2014 die von 2014, und was du schon gewählt hattest, bleibt an seinem Platz.",
+        es: "El contenido de Aurora respeta por fin la edición de tu personaje: cuando un libro tiene lo mismo en versión de 2014 y de 2024 (el Erudito, Iniciado en la magia, las dotes de armadura y mucho más), la aplicación guarda las dos, un personaje de 2024 encuentra la de 2024 y uno de 2014 la de 2014, y lo que ya habías elegido se queda en su sitio.",
+      },
+      {
+        kind: "improvement",
+        en: "The 2024 backgrounds imported from Aurora give their ability score increases, with the choice between +2/+1 and +1/+1/+1, and their complete origin feat: Aurora's Sage brings Magic Initiate (Wizard) with its cantrips, its spell and its spellcasting ability, and Aurora's 2024 feats with a +1 to an ability score give it.",
+        it: "I background 2024 importati da Aurora danno i loro aumenti di caratteristica, con la scelta fra +2/+1 e +1/+1/+1, e il loro talento d'origine completo: il Sapiente di Aurora porta con sé Iniziato alla magia (Mago) con trucchetti, incantesimo e caratteristica da incantatore, e i talenti 2024 di Aurora con un +1 a una caratteristica lo danno.",
+        fr: "Les historiques 2024 importés d'Aurora donnent leurs augmentations de caractéristiques, avec le choix entre +2/+1 et +1/+1/+1, et leur don d'origine complet : le Sage d'Aurora apporte Initié à la magie (Magicien) avec ses sorts mineurs, son sort et sa caractéristique d'incantation, et les dons 2024 d'Aurora qui ont un +1 à une caractéristique le donnent.",
+        de: "Die Hintergründe von 2024 aus Aurora geben ihre Attributserhöhungen, mit der Wahl zwischen +2/+1 und +1/+1/+1, und ihr vollständiges Herkunftstalent: Der Weise aus Aurora bringt Eingeweihter der Magie (Magier) mit seinen Zaubertricks, seinem Zauber und seinem Zauberattribut mit, und die Talente von 2024 aus Aurora mit +1 auf ein Attribut geben es.",
+        es: "Los trasfondos de 2024 importados de Aurora dan sus aumentos de característica, con la elección entre +2/+1 y +1/+1/+1, y su dote de origen completa: el Erudito de Aurora trae Iniciado en la magia (Mago) con sus trucos, su conjuro y su característica de lanzamiento, y las dotes de 2024 de Aurora con un +1 a una característica lo dan.",
+      },
+      {
+        kind: "improvement",
+        en: "With the 2024 rules, at an ability score increase you can also pick an origin feat, as the book allows, besides the general ones; and Aurora's 2024 feats now have their category, so fighting styles and epic boons no longer crowd that list.",
+        it: "Con le regole 2024, all'aumento di caratteristica puoi scegliere anche un talento d'origine, come prevede il manuale, oltre a quelli generali; e i talenti 2024 di Aurora hanno ora la loro categoria, così stili di combattimento e doni epici non affollano più quella lista.",
+        fr: "Avec les règles 2024, lors d'une augmentation de caractéristique tu peux aussi choisir un don d'origine, comme le permet le livre, en plus des dons généraux ; et les dons 2024 d'Aurora ont maintenant leur catégorie, si bien que les styles de combat et les faveurs épiques n'encombrent plus cette liste.",
+        de: "Mit den Regeln von 2024 kannst du bei einer Attributserhöhung auch ein Herkunftstalent wählen, wie es das Buch erlaubt, nicht nur die allgemeinen; und die Talente von 2024 aus Aurora haben jetzt ihre Kategorie, sodass Kampfstile und epische Gaben diese Liste nicht mehr füllen.",
+        es: "Con las reglas de 2024, en un aumento de característica puedes elegir también una dote de origen, como permite el libro, además de las generales; y las dotes de 2024 de Aurora tienen ahora su categoría, así que los estilos de combate y los dones épicos ya no llenan esa lista.",
+      },
+      {
+        kind: "improvement",
+        en: "The 2024 Magic Initiate can be taken more than once, once for each list: you can have, for example, the one from your background and one taken at an ability score increase, each with its own spells.",
+        it: "Iniziato alla magia 2024 si può prendere più di una volta, una per ogni lista: puoi avere per esempio quello del background e uno preso a un aumento di caratteristica, ognuno con i suoi incantesimi.",
+        fr: "Initié à la magie 2024 peut se prendre plus d'une fois, une fois par liste : tu peux avoir par exemple celui de ton historique et un autre pris lors d'une augmentation de caractéristique, chacun avec ses propres sorts.",
+        de: "Eingeweihter der Magie von 2024 lässt sich mehr als einmal nehmen, einmal je Liste: Du kannst zum Beispiel das deines Hintergrunds und eines, das du bei einer Attributserhöhung nimmst, haben, jedes mit seinen eigenen Zaubern.",
+        es: "Iniciado en la magia de 2024 se puede tomar más de una vez, una por cada lista: puedes tener, por ejemplo, el de tu trasfondo y otro tomado en un aumento de característica, cada uno con sus propios conjuros.",
+      },
+      {
+        kind: "fix",
+        en: "The 2024 Sage and Acolyte really give their Magic Initiate: you pick the cantrips and the level 1 spell and they show among your spells, from the Wizard list for the Sage and the Cleric list for the Acolyte.",
+        it: "Il Sapiente e l'Accolito del 2024 danno davvero il loro Iniziato alla magia: i trucchetti e l'incantesimo di 1° livello si scelgono e compaiono fra gli incantesimi, dalla lista del Mago per il Sapiente e da quella del Chierico per l'Accolito.",
+        fr: "Le Sage et l'Acolyte de 2024 donnent vraiment leur Initié à la magie : tu choisis les sorts mineurs et le sort de niveau 1 et ils apparaissent parmi tes sorts, de la liste du Magicien pour le Sage et de celle du Clerc pour l'Acolyte.",
+        de: "Der Weise und der Akolyth von 2024 geben wirklich ihr Eingeweihter der Magie: Du wählst die Zaubertricks und den Zauber des 1. Grades, und sie erscheinen bei deinen Zaubern, aus der Liste des Magiers für den Weisen und aus der des Klerikers für den Akolythen.",
+        es: "El Erudito y el Acólito de 2024 dan de verdad su Iniciado en la magia: eliges los trucos y el conjuro de nivel 1 y aparecen entre tus conjuros, de la lista del Mago para el Erudito y de la del Clérigo para el Acólito.",
+      },
+      {
+        kind: "fix",
+        en: "The 2024 tiefling's Thaumaturgy now comes from its fiendish legacy and uses the ability chosen for the legacy, like the other spells of the trait.",
+        it: "Taumaturgia del tiefling 2024 viene ora dal suo retaggio immondo e usa la caratteristica scelta per il retaggio, come gli altri incantesimi del tratto.",
+        fr: "La Thaumaturgie du tieffelin 2024 vient maintenant de son héritage fiélon et utilise la caractéristique choisie pour l'héritage, comme les autres sorts du trait.",
+        de: "Die Thaumaturgie des Tieflings von 2024 kommt jetzt aus seinem Unholdischen Erbe und nutzt das für das Erbe gewählte Attribut, wie die anderen Zauber des Merkmals.",
+        es: "La Taumaturgia del tiefling de 2024 viene ahora de su legado infernal y usa la característica elegida para el legado, como los demás conjuros del rasgo.",
+      },
+      {
+        kind: "fix",
+        en: "Aurora's 2024 Ability Score Improvement feat no longer shows in the list of feats, where taking it used up an increase and gave nothing: the increase is made, as always, in its own step of Build.",
+        it: "Il talento Ability Score Improvement di Aurora 2024 non compare più nella lista dei talenti, dove si prendeva consumando un aumento senza ricevere nulla: l'aumento si fa, come sempre, nel suo passo di Crea.",
+        fr: "Le don Ability Score Improvement d'Aurora 2024 n'apparaît plus dans la liste des dons, où le prendre consommait une augmentation sans rien donner : l'augmentation se fait, comme toujours, dans son étape de Créer.",
+        de: "Das Talent Ability Score Improvement aus Aurora 2024 erscheint nicht mehr in der Liste der Talente, wo es eine Erhöhung verbrauchte und nichts gab: Die Erhöhung machst du wie immer in ihrem eigenen Schritt beim Erstellen.",
+        es: "La dote Ability Score Improvement de Aurora 2024 ya no aparece en la lista de dotes, donde tomarla gastaba un aumento sin dar nada: el aumento se hace, como siempre, en su propio paso de Crear.",
+      },
+    ],
+  },
+  {
     version: "1.43.5",
     date: "2026-12-03",
     notes: [

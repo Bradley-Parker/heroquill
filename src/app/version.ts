@@ -1,2 +1,2 @@
 /** The version shown in the title and the footer. */
-export const VERSION = "1.43.5";
+export const VERSION = "1.44.0";

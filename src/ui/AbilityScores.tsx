@@ -197,11 +197,13 @@ function FeatPicker() {
   // A feat that asks for something the character lacks stays in the list, greyed, with what it asks.
   // The 2024 rules give "the Ability Score Improvement feat or another feat for which you qualify": a general feat
   // or an origin feat (which asks for nothing). A fighting style and an epic boon are given by a class; the ability
-  // score increase is the build screen's own steps.
+  // score increase is the build screen's own steps. A version of a feat for one list (Magic Initiate (Wizard)) is
+  // given by its feat, never offered alone.
   const pickable = (id: string) => {
     const data = ct.index.get(id)?.data;
     return (
       data?.builtIn !== true &&
+      !data?.variantOf &&
       (data?.category === undefined || data.category === "general" || data.category === "origin")
     );
   };
