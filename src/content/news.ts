@@ -23,6 +23,36 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.43.5",
+    date: "2026-12-03",
+    notes: [
+      {
+        kind: "improvement",
+        en: "Five features of the 2024 subclasses now show, under their text, the number already worked out for your character, so you don't have to do the sums at the table: the DC of the Berserker's Intimidating Presence, the Hit Points of Preserve Life, the dice of Land's Aid, which grow with your Druid level even with several classes, the Temporary Hit Points of Dark One's Blessing and the damage of Holy Nimbus.",
+        it: "Cinque capacità delle sottoclassi 2024 mostrano ora sotto il testo il numero già calcolato per il tuo personaggio, senza fare i conti al tavolo: la CD di Presenza intimidatoria del berserker, i punti ferita di Preservare vita, i dadi di Ausilio dalla terra, che crescono col livello da druido anche con più classi, i punti ferita temporanei di Benedizione dell'oscuro e i danni di Nube sacra.",
+        fr: "Cinq aptitudes des sous-classes 2024 montrent maintenant, sous leur texte, le nombre déjà calculé pour ton personnage, sans faire les comptes à la table : le DD de Présence intimidante du berserker, les points de vie de Survivance, les dés d'Aval de la terre, qui augmentent avec ton niveau de druide même avec plusieurs classes, les points de vie temporaires de Bénédiction du ténébreux et les dégâts de Nimbe sacré.",
+        de: "Fünf Merkmale der Unterklassen von 2024 zeigen jetzt unter ihrem Text die Zahl, die schon für deine Figur ausgerechnet ist, damit du am Tisch nicht rechnen musst: den SG der Einschüchternden Präsenz des Berserkers, die Trefferpunkte von Leben erhalten, die Würfel von Beistand des Landes, die mit deiner Druidenstufe wachsen, auch mit mehreren Klassen, die temporären Trefferpunkte vom Segen des Dunklen Meisters und den Schaden des Heiligen Nimbus.",
+        es: "Cinco rasgos de las subclases de 2024 muestran ahora, bajo su texto, el número ya calculado para tu personaje, sin hacer cuentas en la mesa: la CD de Presencia intimidante del berserker, los puntos de golpe de Preservar vida, los dados de Ayuda de la tierra, que crecen con tu nivel de druida incluso con varias clases, los puntos de golpe temporales de Bendición del oscuro y el daño de Halo sagrado.",
+      },
+      {
+        kind: "fix",
+        en: 'If you create a character with the 2024 rules and imported the books from Aurora, you now find the subclasses of the 2024 Player\'s Handbook under their own name, without the old "(2014)" label: the Diviner, the Abjurer, the Illusionist and the others are clearly options of the new edition, ready to pick at level 3.',
+        it: 'Chi crea un personaggio con le regole 2024 e ha importato i manuali da Aurora ora trova le sottoclassi del Player\'s Handbook 2024 con il loro nome, senza la vecchia etichetta "(2014)": Diviner, Abjurer, Illusionist e le altre sono subito riconoscibili come opzioni della nuova edizione, pronte da scegliere al 3° livello.',
+        fr: "Si tu crées un personnage avec les règles 2024 et que tu as importé les livres depuis Aurora, tu trouves maintenant les sous-classes du Player's Handbook 2024 sous leur nom, sans l'ancienne étiquette « (2014) » : le Diviner, l'Abjurer, l'Illusionist et les autres se reconnaissent tout de suite comme des options de la nouvelle édition, prêtes à choisir au niveau 3.",
+        de: "Wenn du eine Figur mit den Regeln von 2024 erstellst und die Bücher aus Aurora importiert hast, findest du die Unterklassen des Player's Handbook 2024 jetzt unter ihrem eigenen Namen, ohne das alte Etikett „(2014)“: Diviner, Abjurer, Illusionist und die anderen sind sofort als Optionen der neuen Edition zu erkennen, bereit zur Wahl auf Stufe 3.",
+        es: "Si creas un personaje con las reglas de 2024 y has importado los libros desde Aurora, ahora encuentras las subclases del Player's Handbook 2024 con su propio nombre, sin la antigua etiqueta «(2014)»: el Diviner, el Abjurer, el Illusionist y las demás se reconocen enseguida como opciones de la nueva edición, listas para elegir en el nivel 3.",
+      },
+      {
+        kind: "fix",
+        en: "No more duplicates in the list of 2024 subclasses: when a subclass of the 2024 Player's Handbook also exists in the rules that come with the app (the Evoker, the Life Domain, the Fiend Patron and the others), only the app's version is left, translated into five languages and with more of its rules already worked out on the sheet. If you had picked the other version, you find it where it was, with all your choices. A book imported before November 2026 shows these two changes once you import it again.",
+        it: "Niente più doppioni nella lista delle sottoclassi 2024: quando una sottoclasse del Player's Handbook 2024 esiste anche nelle regole incluse nell'app (Invocatore, Dominio della Vita, Patrono immondo e le altre), resta solo la versione dell'app, tradotta in cinque lingue e con più regole già calcolate sulla scheda. Chi aveva scelto l'altra versione la ritrova al suo posto, con tutte le sue scelte. Un manuale importato prima di novembre 2026 mostra queste due novità dopo averlo importato di nuovo.",
+        fr: "Plus de doublons dans la liste des sous-classes 2024 : quand une sous-classe du Player's Handbook 2024 existe aussi dans les règles fournies avec l'application (Évocateur, Domaine de la Vie, Protecteur Fiélon et les autres), il ne reste que la version de l'application, traduite en cinq langues et avec davantage de règles déjà calculées sur la fiche. Si tu avais choisi l'autre version, tu la retrouves à sa place, avec tous tes choix. Un livre importé avant novembre 2026 montre ces deux changements une fois importé de nouveau.",
+        de: "Keine doppelten Einträge mehr in der Liste der Unterklassen von 2024: Gibt es eine Unterklasse des Player's Handbook 2024 auch in den Regeln, die die App mitbringt (Hervorrufer, Domäne des Lebens, Unhold-Schutzherr und die anderen), bleibt nur die Version der App, übersetzt in fünf Sprachen und mit mehr Regeln, die schon auf dem Bogen ausgerechnet sind. Hattest du die andere Version gewählt, findest du sie an ihrem Platz, mit all deinen Entscheidungen. Ein Buch, das vor November 2026 importiert wurde, zeigt diese zwei Änderungen, sobald du es erneut importierst.",
+        es: "Se acabaron los duplicados en la lista de subclases de 2024: cuando una subclase del Player's Handbook 2024 existe también en las reglas que trae la aplicación (Evocador, Dominio de la vida, Patrón infernal y las demás), solo queda la versión de la aplicación, traducida a cinco idiomas y con más reglas ya calculadas en la hoja. Si habías elegido la otra versión, la encuentras en su sitio, con todas tus elecciones. Un libro importado antes de noviembre de 2026 muestra estos dos cambios cuando lo vuelves a importar.",
+      },
+    ],
+  },
+  {
     version: "1.43.4",
     date: "2026-12-02",
     notes: [

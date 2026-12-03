@@ -507,7 +507,8 @@ them, applied together. There are about thirty types, every one listed with its 
 - **Effects add up, unless they are of a kind that does not stack.** Two `abilityBonus` effects on
   Strength add; two senses of darkvision do not (the longest counts); two `extraAttack` effects do
   not (the most counts). The reference says which for each type.
-- **Many effects have a `minLevel`.** For a class feature it is the class level; for the effects of
+- **Many effects have a `minLevel`.** For a class feature it is the class level (a feature that names
+  only its `subclass` counts the level of that subclass's class); for the effects of
   a species it is the level of the whole character. Without it the effect applies at once.
 - **`when` makes a group of effects conditional.** `{ "type": "when", "requires": "...", "effects":
   [ ... ] }` holds them only while the requirement is true, checked each time the sheet is worked
@@ -851,6 +852,9 @@ psionic class, a species and a feat all feed one pool.
 
 `featureValue` shows a number on the sheet next to a feature: a save DC, a range, a die. It uses
 the same terms. Use it for what the player needs to read at the table, not for what is only text.
+Five names are shown in the reader's language: `dc`, `hp`, `tempHp`, `dice` and `damage`; any other
+name is shown as written. Of the text terms of one name, the first one that applies is shown, so put
+the one with the highest `minLevel` first (`4d6` at 14, `3d6` at 10, then `2d6`).
 
 ## Monsters
 
