@@ -165,3 +165,82 @@ describe("the 2024 backgrounds", () => {
     }
   });
 });
+
+describe("Magic Initiate (2024)", () => {
+  /** A Fighter with the given background, or a Human Soldier who takes Magic Initiate with Versatile. */
+  function initiate(background: "sage" | "acolyte" | "versatile") {
+    const c = make("human");
+    if (background === "versatile")
+      c.selections["srd52:trait/versatile/versatile-feat"] = ["srd52:feat/magic-initiate"];
+    else c.choices.background = `srd52:background/${background}`;
+    return c;
+  }
+  const choice = (c: Character, key: string) => sheetOf(c).choices.find((x) => x.key === key);
+
+  it("the Sage gives the Wizard list: two Wizard cantrips and one level 1 Wizard spell, asking no list", () => {
+    const c = initiate("sage");
+    const sheet = sheetOf(c);
+    expect(sheet.held).toContain("srd52:feat/magic-initiate");
+    expect(sheet.held).toContain("srd52:trait/magic-initiate-wizard");
+    expect(sheet.choices.some((x) => x.key === "srd52:feat/magic-initiate/spell-list")).toBe(false);
+    const cantrips = choice(c, "srd52:trait/magic-initiate-wizard/cantrips");
+    const spell = choice(c, "srd52:trait/magic-initiate-wizard/level-1-spell");
+    expect(cantrips?.choose).toBe(2);
+    expect(cantrips?.options).toContain("srd52:spell/fire-bolt");
+    expect(cantrips?.options).not.toContain("srd52:spell/sacred-flame");
+    expect(spell?.options).toContain("srd52:spell/magic-missile");
+    expect(spell?.options).not.toContain("srd52:spell/cure-wounds");
+    expect(spell?.options).not.toContain("srd52:spell/misty-step");
+  });
+
+  it("the picked spells are on the sheet, the level 1 spell with a free cast each long rest", () => {
+    const c = initiate("sage");
+    c.selections["srd52:trait/magic-initiate-wizard/cantrips"] = [
+      "srd52:spell/fire-bolt",
+      "srd52:spell/mage-hand",
+    ];
+    c.selections["srd52:trait/magic-initiate-wizard/level-1-spell"] = ["srd52:spell/shield"];
+    const sheet = sheetOf(c);
+    expect(sheet.grantedSpells).toEqual(
+      expect.arrayContaining([
+        "srd52:spell/fire-bolt",
+        "srd52:spell/mage-hand",
+        "srd52:spell/shield",
+      ]),
+    );
+    const free = sheet.resources.find((r) => r.entry === "srd52:trait/magic-initiate-wizard");
+    expect(free?.max).toBe(1);
+    expect(free?.recovery).toBe("long");
+    expect(free?.spell).toBe("srd52:spell/shield");
+  });
+
+  it("a list picked before the Sage was chosen is ignored: the Sage's Wizard list stands alone", () => {
+    const c = initiate("sage");
+    c.selections["srd52:feat/magic-initiate/spell-list"] = ["srd52:trait/magic-initiate-druid"];
+    const sheet = sheetOf(c);
+    expect(sheet.held).toContain("srd52:trait/magic-initiate-wizard");
+    expect(sheet.held).not.toContain("srd52:trait/magic-initiate-druid");
+  });
+
+  it("the Acolyte gives the Cleric list", () => {
+    const sheet = sheetOf(initiate("acolyte"));
+    expect(sheet.held).toContain("srd52:trait/magic-initiate-cleric");
+    expect(sheet.held).not.toContain("srd52:trait/magic-initiate-wizard");
+    const cantrips = sheet.choices.find(
+      (x) => x.key === "srd52:trait/magic-initiate-cleric/cantrips",
+    );
+    expect(cantrips?.options).toContain("srd52:spell/sacred-flame");
+  });
+
+  it("taken another way, the feat asks for one of the three lists", () => {
+    const c = initiate("versatile");
+    expect(choice(c, "srd52:feat/magic-initiate/spell-list")?.options).toEqual([
+      "srd52:trait/magic-initiate-cleric",
+      "srd52:trait/magic-initiate-druid",
+      "srd52:trait/magic-initiate-wizard",
+    ]);
+    c.selections["srd52:feat/magic-initiate/spell-list"] = ["srd52:trait/magic-initiate-druid"];
+    const cantrips = choice(c, "srd52:trait/magic-initiate-druid/cantrips");
+    expect(cantrips?.options).toContain("srd52:spell/druidcraft");
+  });
+});

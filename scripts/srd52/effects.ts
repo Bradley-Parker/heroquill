@@ -304,7 +304,7 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
 /**
  * Effects of the 2024 feats, by feat slug. The Fighting Style feats are the 2014 styles, now feats
  * a class feature lets the person pick. A feat that is not here is text only (Savage Attacker, the
- * Epic Boons, Magic Initiate, which wait for the spells of the 2024 list).
+ * Epic Boons). Magic Initiate and Skilled get their choices in `convertFeats`.
  */
 export const FEAT_EFFECTS: Record<string, Effect[]> = {
   archery: [{ type: "modifier", target: "attack", value: 2, when: "ranged" }],

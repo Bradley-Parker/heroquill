@@ -125,5 +125,8 @@
   "land-arid.name": "Terreno árido",
   "land-polar.name": "Terreno polar",
   "land-temperate.name": "Terreno templado",
-  "land-tropical.name": "Terreno tropical"
+  "land-tropical.name": "Terreno tropical",
+  "magic-initiate-cleric.name": "Iniciado en la magia (Clérigo)",
+  "magic-initiate-druid.name": "Iniciado en la magia (Druida)",
+  "magic-initiate-wizard.name": "Iniciado en la magia (Mago)"
 }

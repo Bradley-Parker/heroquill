@@ -125,5 +125,8 @@
   "primal-order-warden.name": "Warden",
   "primal-order-warden.desc": "Trained for battle, you gain proficiency with Martial weapons and training with Medium armor.",
   "primal-order-magician.name": "Magician",
-  "primal-order-magician.desc": "You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1)."
+  "primal-order-magician.desc": "You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1).",
+  "magic-initiate-cleric.name": "Magic Initiate (Cleric)",
+  "magic-initiate-druid.name": "Magic Initiate (Druid)",
+  "magic-initiate-wizard.name": "Magic Initiate (Wizard)"
 }

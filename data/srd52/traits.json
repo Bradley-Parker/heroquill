@@ -1681,6 +1681,84 @@
       "data": {
         "class": "srd52:class/druid"
       }
+    },
+    {
+      "id": "srd52:trait/magic-initiate-cleric",
+      "kind": "trait",
+      "effects": [
+        {
+          "type": "choice",
+          "id": "cantrips",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 0,
+          "spellClass": "srd52:class/cleric"
+        },
+        {
+          "type": "choice",
+          "id": "level-1-spell",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 1,
+          "spellClass": "srd52:class/cleric"
+        }
+      ],
+      "data": {}
+    },
+    {
+      "id": "srd52:trait/magic-initiate-druid",
+      "kind": "trait",
+      "effects": [
+        {
+          "type": "choice",
+          "id": "cantrips",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 0,
+          "spellClass": "srd52:class/druid"
+        },
+        {
+          "type": "choice",
+          "id": "level-1-spell",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 1,
+          "spellClass": "srd52:class/druid"
+        }
+      ],
+      "data": {}
+    },
+    {
+      "id": "srd52:trait/magic-initiate-wizard",
+      "kind": "trait",
+      "effects": [
+        {
+          "type": "choice",
+          "id": "cantrips",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 0,
+          "spellClass": "srd52:class/wizard"
+        },
+        {
+          "type": "choice",
+          "id": "level-1-spell",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 1,
+          "spellClass": "srd52:class/wizard"
+        }
+      ],
+      "data": {}
     }
   ]
 }

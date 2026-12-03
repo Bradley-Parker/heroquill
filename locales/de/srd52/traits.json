@@ -125,5 +125,8 @@
   "land-temperate.name": "Gemäßigtes Land",
   "land-tropical.name": "Tropisches Land",
   "large-form.desc": "Ab der 5. Charakterstufe kannst du deine Größe als Bonusaktion in die Kategorie Groß ändern, sofern du genügend Platz dazu hast. Diese Verwandlung bleibt zehn Minuten lang bestehen, oder bis du sie beendest (keine Aktion erforderlich). Während dieser Dauer bist du bei Stärkewürfen im Vorteil, und deine Bewegungsrate ist um drei Meter erhöht. Du kannst dieses Merkmal erst nach einer langen Rast erneut verwenden.",
-  "large-form.name": "Große Gestalt"
+  "large-form.name": "Große Gestalt",
+  "magic-initiate-cleric.name": "Eingeweihter der Magie (Kleriker)",
+  "magic-initiate-druid.name": "Eingeweihter der Magie (Druide)",
+  "magic-initiate-wizard.name": "Eingeweihter der Magie (Magier)"
 }

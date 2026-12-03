@@ -25,7 +25,25 @@
     {
       "id": "srd52:feat/magic-initiate",
       "kind": "feat",
-      "effects": [],
+      "effects": [
+        {
+          "type": "when",
+          "requires": "!magic-initiate-list-given",
+          "effects": [
+            {
+              "type": "choice",
+              "id": "spell-list",
+              "choose": 1,
+              "grants": "trait",
+              "from": [
+                "srd52:trait/magic-initiate-cleric",
+                "srd52:trait/magic-initiate-druid",
+                "srd52:trait/magic-initiate-wizard"
+              ]
+            }
+          ]
+        }
+      ],
       "data": {
         "category": "origin"
       }
