@@ -23,6 +23,28 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.44.1",
+    date: "2026-12-03",
+    notes: [
+      {
+        kind: "fix",
+        en: "The Savants of the 2024 wizard schools now really give their free spells by level.",
+        it: "I Sapienti delle scuole del mago 2024 ora danno davvero i loro incantesimi gratuiti per livello.",
+        fr: "Les érudits des écoles du magicien de 2024 donnent maintenant vraiment leurs sorts gratuits par niveau.",
+        de: "Die Gelehrten der Magierschulen von 2024 geben jetzt wirklich ihre kostenlosen Zauber pro Stufe.",
+        es: "Los expertos de las escuelas del mago de 2024 dan ahora de verdad sus conjuros gratuitos por nivel.",
+      },
+      {
+        kind: "fix",
+        en: "“Choose for me” fills a Savant's spellbook with the most useful spells of every school, not only those of its own.",
+        it: "“Scegli per me” riempie il libro di un Sapiente con gli incantesimi più utili di ogni scuola, non solo con quelli della sua.",
+        fr: "« Choisir pour moi » remplit le grimoire d'un érudit avec les sorts les plus utiles de toutes les écoles, pas seulement de la sienne.",
+        de: "„Für mich wählen“ füllt das Zauberbuch eines Gelehrten mit den nützlichsten Zaubern jeder Schule, nicht nur mit denen seiner eigenen.",
+        es: "«Elegir por mí» llena el libro de conjuros de un experto con los conjuros más útiles de todas las escuelas, no solo con los de la suya.",
+      },
+    ],
+  },
+  {
     version: "1.44.0",
     date: "2026-12-03",
     notes: [
