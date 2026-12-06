@@ -4,6 +4,7 @@ import { parsePack } from "../data/schema";
 import type { Entry } from "../data/schema";
 import { createCharacter } from "../engine/character";
 import { deriveSheet } from "../engine/derive";
+import { explain } from "../engine/explain";
 import { srd51Index } from "../test/srd51";
 import { startEntry } from "./blanks";
 import {
@@ -89,6 +90,45 @@ describe("what the studio makes works in a character", () => {
     expect(itemData(record.pack.entries[0] as Entry).armor?.properties).toEqual([
       "srd51:property/heavy",
     ]);
+  });
+
+  it("a weapon with an empty or half-filled twoHandedDamage still works on the sheet", () => {
+    for (const twoHandedDamage of [{}, { dice: "1d8" }]) {
+      const made = startEntry(pack(), "item", "weapon");
+      const weapon = made.record.pack.entries[0] as Entry;
+      const record = updateEntry(made.record, made.id, {
+        data: {
+          weapon: {
+            ...(weapon.data.weapon as object),
+            damage: { dice: "1d6", type: "slashing" },
+            twoHandedDamage,
+          },
+        },
+      });
+      const c = createCharacter("srd51");
+      c.classes = [{ classId: "srd51:class/fighter", level: 1 }];
+      c.abilityBase = { str: 14, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+      c.inventory = [{ itemId: made.id, quantity: 1, equipped: true }];
+      const attack = deriveSheet(c, indexWith(record.pack.entries)).attacks.find(
+        (a) => a.itemId === made.id,
+      );
+      expect(attack?.damage?.dice).toBe("1d6");
+      expect(attack?.twoHandedDamage).toBeUndefined();
+    }
+  });
+
+  it("an incomplete item in the inventory does not break sheet derivation or explanations", () => {
+    const made = startEntry(pack(), "item", "weapon");
+    const record = updateEntry(made.record, made.id, {
+      data: { cost: undefined, weapon: { category: "martial" } },
+    });
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/fighter", level: 1 }];
+    c.inventory = [{ itemId: made.id, quantity: 1, equipped: true }];
+    const index = indexWith(record.pack.entries);
+    const sheet = deriveSheet(c, index);
+    expect(sheet.attacks.find((a) => a.itemId === made.id)).toBeUndefined();
+    expect(explain({ kind: "ac" }, sheet, c, index)?.total).toBe(sheet.armorClass.value);
   });
 
   it("a class with a subclass casts by its level tables", () => {

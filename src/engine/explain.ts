@@ -1,4 +1,4 @@
-import { itemData } from "../data/items";
+import { readItemData } from "../data/items";
 import type { Ability, Sense } from "../data/schema";
 import type { Character } from "./character";
 import type { DerivedSheet, PackIndex } from "./derive";
@@ -69,7 +69,7 @@ export function explain(
         .filter((i) => i.equipped)
         .flatMap((i) => {
           const entry = index.get(i.itemId);
-          const armor = entry && itemData(entry).armor;
+          const armor = readItemData(entry)?.armor;
           return armor ? [{ id: i.itemId, shield: armor.category === "shield" }] : [];
         });
       const body = armored.find((a) => !a.shield)?.id;

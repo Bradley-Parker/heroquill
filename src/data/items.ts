@@ -3,16 +3,19 @@ import { type Entry, EntryIdSchema } from "./schema";
 
 const DamageSchema = v.object({ dice: v.string(), type: v.string() });
 const RangeSchema = v.object({ normal: v.number(), long: v.optional(v.number()) });
+/** An optional nested object whose fields may still be empty while a homebrew item is being edited. */
+const optionalOrIgnore = <T extends v.GenericSchema>(schema: T) =>
+  v.optional(v.fallback(v.optional(schema), undefined));
 
 const WeaponSchema = v.object({
   category: v.picklist(["simple", "martial"]),
   kind: v.picklist(["melee", "ranged"]),
-  damage: v.optional(DamageSchema),
-  twoHandedDamage: v.optional(DamageSchema),
+  damage: optionalOrIgnore(DamageSchema),
+  twoHandedDamage: optionalOrIgnore(DamageSchema),
   /** Weapon property ids, e.g. `srd51:property/finesse`. */
   properties: v.array(EntryIdSchema),
   range: RangeSchema,
-  throwRange: v.optional(RangeSchema),
+  throwRange: optionalOrIgnore(RangeSchema),
   /** The 2024 mastery property (a `property` entry) of the weapon, used by whoever has mastered it. */
   mastery: v.optional(EntryIdSchema),
   /** Any one of these `category:target` proficiencies makes the wielder proficient. */
@@ -66,4 +69,11 @@ export type ArmorData = v.InferOutput<typeof ArmorSchema>;
 
 export function itemData(entry: Entry): ItemData {
   return v.parse(ItemDataSchema, entry.data);
+}
+
+/** Reads an item's data, or returns undefined when an incomplete entry cannot be parsed yet. */
+export function readItemData(entry: Entry | undefined): ItemData | undefined {
+  if (!entry) return undefined;
+  const parsed = v.safeParse(ItemDataSchema, entry.data);
+  return parsed.success ? parsed.output : undefined;
 }
